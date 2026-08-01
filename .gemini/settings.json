@@ -16,5 +16,18 @@
         "/home/s-show/.dotfiles"
       ]
     }
+  },
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "read_file|list_directory",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/etc/profiles/per-user/s-show/bin/graphify hook-guard gemini"
+          }
+        ]
+      }
+    ]
   }
 }

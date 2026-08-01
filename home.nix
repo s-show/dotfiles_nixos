@@ -135,6 +135,7 @@ in
       inputs.llm-agents.packages.${pkgs.system}.pi
       # inputs.llm-agents.packages.${pkgs.system}.opencode
       inputs.rtk-nixpkgs.legacyPackages.${pkgs.system}.rtk
+      inputs.self.packages.${pkgs.system}.graphify
 
       # Path to windows App
       (pkgs.writeShellScriptBin "clip.exe" ''
