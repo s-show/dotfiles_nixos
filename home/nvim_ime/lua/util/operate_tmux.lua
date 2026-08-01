@@ -1,1 +1,1 @@
-/nix/store/glfyl28lz1crgq162ax7jdi4di1ahpcq-home-manager-files/.dotfiles/home/nvim_ime/lua/util/operate_tmux.lua
+/nix/store/2ygpjf9vcnsb047j1hhprqxp0a9dnhgl-home-manager-files/.dotfiles/home/nvim_ime/lua/util/operate_tmux.lua

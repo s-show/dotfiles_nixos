@@ -180,10 +180,13 @@ in
     ".local/bin/nbw".source = mkDotfileSymlink "home/scripts/wrap_nb.sh";
     ".local/bin/statusline-command".source = mkDotfileSymlink "home/scripts/statusline-command.sh";
     ".local/bin/claude_wrapper".source = mkDotfileSymlink "home/scripts/claude_wrapper.sh";
+    ".local/bin/pi_wrapper".source = mkDotfileSymlink "home/scripts/pi_wrapper.sh";
     ".local/bin/gemini_wrapper".source = mkDotfileSymlink "home/scripts/gemini_wrapper.sh";
     ".local/bin/open_prompt_pane".source = mkDotfileSymlink "home/scripts/open_prompt_pane.sh";
     ".local/bin/tmux_pane_resize".source = mkDotfileSymlink "home/scripts/tmux_pane_resize.sh";
     ".local/bin/get_winclipboard_image".source = mkDotfileSymlink "home/scripts/get_winclipboard_image.sh";
+    ".local/bin/agent_state_daemon".source = mkDotfileSymlink "home/scripts/agent_state_daemon.js";
+    ".local/bin/agent_picker".source = mkDotfileSymlink "home/scripts/agent_picker.sh";
     # tmux-which-key
     ".config/tmux/plugins/tmux-which-key/config.yaml".source =
       mkDotfileSymlink "home/tmux/tmux-which-key/config.yaml";
@@ -210,10 +213,13 @@ in
         "${homeDirectory}/.dotfiles/home/scripts/wrap_nb.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/statusline-command.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/claude_wrapper.sh" \
+        "${homeDirectory}/.dotfiles/home/scripts/pi_wrapper.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/gemini_wrapper.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/open_prompt_pane.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/tmux_pane_resize.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/get_winclipboard_image.sh" \
+        "${homeDirectory}/.dotfiles/home/scripts/agent_state_daemon.js" \
+        "${homeDirectory}/.dotfiles/home/scripts/agent_picker.sh" \
         "${homeDirectory}/.dotfiles/home/tmux/tmux-which-key/init.tmux"
     '';
   };
