@@ -2,7 +2,20 @@
 
 # デフォルトの保存先 ($HOMEを使ってユーザー名を自動解決)
 DATETIME=$(date +'%Y%m%d_%H%M')
-OUTPUT_FILE="${1:-$HOME/.cache/${DATETIME}_clipboard_image.png}"
+DEFAULT_FILENAME="${DATETIME}_clipboard_image.png"
+
+if [ -n "$1" ]; then
+    # 引数がディレクトリ(末尾が/ または既存ディレクトリ)の場合は、
+    # その中に日時ベースのファイル名で保存
+    if [ -d "$1" ] || [ "${1: -1}" = "/" ]; then
+        OUTPUT_FILE="${1%/}/$DEFAULT_FILENAME"
+    else
+        OUTPUT_FILE="$1"
+    fi
+else
+    OUTPUT_FILE="$HOME/.cache/$DEFAULT_FILENAME"
+fi
+
 OUTPUT_DIR=$(dirname "$OUTPUT_FILE")
 mkdir -p "$OUTPUT_DIR"
 
