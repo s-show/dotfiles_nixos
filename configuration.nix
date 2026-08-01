@@ -46,6 +46,9 @@ in
   sops.secrets.GITHUB_MCP_PAT = {
     owner = config.users.users.s-show.name;
   };
+  sops.secrets.EXA_API_KEY = {
+    owner = config.users.users.s-show.name;
+  };
 
   # WSL specific settings
   wsl.enable = true;
