@@ -90,7 +90,7 @@ in
       tmuxPlugins.tmux-thumbs
       tmuxPlugins.gruvbox
       tmuxPlugins.tmux-nova
-      zellij
+      # zellij
       herdr
 
       # Programming languages and runtimes
@@ -128,7 +128,7 @@ in
       wsl-notify-send
 
       # AI coding tools
-      inputs.serena.packages.${pkgs.system}.default
+      # inputs.serena.packages.${pkgs.system}.default
       inputs.llm-agents.packages.${pkgs.system}.codex
       inputs.llm-agents.packages.${pkgs.system}.claude-code
       inputs.llm-agents.packages.${pkgs.system}.gemini-cli
@@ -157,7 +157,7 @@ in
     ".config/superfile".source = mkDotfileSymlink "home/superfile";
     ".config/tmux/tmux.conf".source = mkDotfileSymlink "home/tmux/tmux.conf";
     ".config/opencode/plugins".source = mkDotfileSymlink "home/opencode/plugins";
-    ".config/zellij".source = mkDotfileSymlink "home/zellij";
+    # ".config/zellij".source = mkDotfileSymlink "home/zellij";
     # Neovim
     ".config/nvim".source = mkDotfileSymlink "home/nvim";
     ".config/nvim_md".source = mkDotfileSymlink "home/nvim_md";
