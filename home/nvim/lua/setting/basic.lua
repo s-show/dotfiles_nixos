@@ -101,3 +101,22 @@ vim.api.nvim_create_autocmd('QuitPre', {
   end,
   desc = 'Close all special buffers and quit Neovim',
 })
+
+vim.keymap.set('x', '<C-a>', function ()
+  local line = vim.fn.getline('.')
+  local col = line:match('^%s*()') or 1
+  vim.fn.cursor(vim.fn.line('.'), col - 1)
+end, { desc = '先頭非空白文字まで選択' })
+vim.keymap.set('x', '<C-e>', function ()
+  local line = vim.fn.getline('.')
+  vim.fn.cursor(vim.fn.line('.'), #line)
+end, { desc = '行末まで選択' })
+vim.keymap.set('x', 'v', function ()
+  local mode = vim.api.nvim_get_mode().mode
+  if mode == 'v' then
+    vim.api.nvim_input('V')
+  elseif mode == 'V' then
+    vim.api.nvim_input('<Esc>')
+    vim.api.nvim_input('v')
+  end
+end)
