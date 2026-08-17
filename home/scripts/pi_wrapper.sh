@@ -5,12 +5,6 @@
 #  export はこのラッパープロセス内でのみ有効で、呼び出し元のシェルには影響しない)
 export EDITOR="nvim_ime"
 
-# 稼働状態の表示は tmux-pane-tree のサイドバーに移行したため、
-# herdr の Pi integration (herdr-agent-state.ts) と agent_state_daemon への
-# 配線は無効化した。状態は Pi の拡張
-# (~/.pi/agent/extensions/tmux-pane-tree.ts) からイベント駆動で通知される。
-# 詳細は home/tmux/agent-status-dashboard.md を参照。
-
 # pi コマンドを実行（引数があれば引数も渡す）
 #
 # exec で起動する理由: 子プロセスとして起動すると tmux の

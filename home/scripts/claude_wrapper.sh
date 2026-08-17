@@ -5,12 +5,6 @@
 #  export はこのラッパープロセス内でのみ有効で、呼び出し元のシェルには影響しない)
 export EDITOR="nvim_ime"
 
-# 稼働状態の表示は tmux-pane-tree のサイドバーに移行したため、
-# agent_state_daemon による capture-pane ヒューリスティック判定は無効化した。
-# 状態は Claude Code の hooks (~/.claude/settings.json の
-# tmux_pane_tree_hook_claude) からイベント駆動で通知される。
-# 詳細は home/tmux/agent-status-dashboard.md を参照。
-
 # claude コマンドを実行（引数があれば引数も渡す）
 #
 # exec で起動する理由: 子プロセスとして起動すると tmux の

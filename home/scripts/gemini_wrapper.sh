@@ -1,15 +1,9 @@
 #!/usr/bin/env bash
 
-# スクリプト終了時（正常終了、エラー、割り込み等）に必ず export を実行して
-# $EDITOR を `nvim` に戻す
-trap 'export EDITOR="nvim"' EXIT
-
 # 一時的に $EDITOR を `nvim_ime` に変更
+# (exec でこのプロセスごと置き換わるため、元に戻す処理は不要。
+#  export はこのラッパープロセス内でのみ有効で、呼び出し元のシェルには影響しない)
 export EDITOR="nvim_ime"
 
 # gemini コマンドを実行（引数があれば引数も渡す）
-gemini "$@"
-
-# nvim の終了コードを保存して終了
-exit $?
-
+exec gemini "$@"
