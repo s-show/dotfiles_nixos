@@ -260,6 +260,7 @@ in
     ".local/bin/nbw".source = mkDotfileSymlink "home/scripts/wrap_nb.sh";
     ".local/bin/statusline-command".source = mkDotfileSymlink "home/scripts/statusline-command.sh";
     ".local/bin/claude_wrapper".source = mkDotfileSymlink "home/scripts/claude_wrapper.sh";
+    ".local/bin/codex_wrapper".source = mkDotfileSymlink "home/scripts/codex_wrapper.sh";
     ".local/bin/pi_wrapper".source = mkDotfileSymlink "home/scripts/pi_wrapper.sh";
     ".local/bin/gemini_wrapper".source = mkDotfileSymlink "home/scripts/gemini_wrapper.sh";
     ".local/bin/open_prompt_pane".source = mkDotfileSymlink "home/scripts/open_prompt_pane.sh";
@@ -293,6 +294,7 @@ in
         "${homeDirectory}/.dotfiles/home/scripts/wrap_nb.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/statusline-command.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/claude_wrapper.sh" \
+        "${homeDirectory}/.dotfiles/home/scripts/codex_wrapper.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/pi_wrapper.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/gemini_wrapper.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/open_prompt_pane.sh" \
