@@ -1,29 +1,21 @@
 #!/usr/bin/env bash
 
-# スクリプト終了時（正常終了、エラー、割り込み等）に必ず export を実行して
-# $EDITOR を `nvim` に戻す
-trap 'export EDITOR="nvim"' EXIT
-
 # 一時的に $EDITOR を `nvim_ime` に変更
+# (exec でこのプロセスごと置き換わるため、元に戻す処理は不要。
+#  export はこのラッパープロセス内でのみ有効で、呼び出し元のシェルには影響しない)
 export EDITOR="nvim_ime"
 
-# tmux のペイン内で実行している場合、herdr の Pi integration
-# (herdr-agent-state.ts) が状態をソケット経由で通知できるようにする
-if [ -n "${TMUX_PANE:-}" ]; then
-  herdr_socket_path="/tmp/tmux-agent-state-$(whoami).sock"
+# 稼働状態の表示は tmux-pane-tree のサイドバーに移行したため、
+# herdr の Pi integration (herdr-agent-state.ts) と agent_state_daemon への
+# 配線は無効化した。状態は Pi の拡張
+# (~/.pi/agent/extensions/tmux-pane-tree.ts) からイベント駆動で通知される。
+# 詳細は home/tmux/agent-status-dashboard.md を参照。
 
-  if [ ! -S "$herdr_socket_path" ]; then
-    nohup agent_state_daemon >/tmp/agent_state_daemon.log 2>&1 &
-    disown
-  fi
-
-  export HERDR_ENV=1
-  export HERDR_SOCKET_PATH="$herdr_socket_path"
-  export HERDR_PANE_ID="$TMUX_PANE"
-fi
-
-# claude コマンドを実行（引数があれば引数も渡す）
-pi "$@"
-
-# nvim の終了コードを保存して終了
-exit $?
+# pi コマンドを実行（引数があれば引数も渡す）
+#
+# exec で起動する理由: 子プロセスとして起動すると tmux の
+# #{pane_current_command} がラッパーの `bash` を報告してしまい、
+# tmux-pane-tree のサイドバーが `bash` を非エージェントのコマンドとみなして
+# ペインのラベルを `pi` ではなく `bash` と表示する。
+# exec でプロセスを置き換えれば `pi` と報告される。
+exec pi "$@"

@@ -1,4 +1,9 @@
-# tmux エージェント状態ダッシュボード
+# tmux エージェント状態ダッシュボード（無効化済み）
+
+> **このダッシュボードは無効化されています。**
+> AI エージェントの稼働状態表示は tmux-pane-tree のサイドバーに移行しました。
+> 現行の仕組みは末尾の「現在の構成」を参照してください。
+> 以下は旧構成の記録です（スクリプト自体はリポジトリに残してあります）。
 
 herdr (https://herdr.dev) の「AIエージェントの稼働状態をサイドバーに表示し、クリックでジャンプする」機能を、tmux 上で近い形で再現したもの。
 
@@ -34,3 +39,50 @@ tmux は「1クライアント = 1セッションの画面」という構造上�
 - ソケットパス: `/tmp/tmux-agent-state-$(whoami).sock`（存在しなければラッパー起動時に自動生成される）
 - 手動で状態を確認: `tmux show-options -p -t <pane_id> @agent_status`
 - Claude Code のヒューリスティックが誤判定する場合は `agent_state_daemon.js` 内の `SPINNER_RE`/`WORKING_RE`/`BLOCKED_RE` を実際の画面出力に合わせて調整する。
+
+---
+
+# 現在の構成: tmux-pane-tree
+
+## 移行した理由
+
+- tmux-pane-tree は herdr と同じ常時表示サイドバーを tmux 上で実現しており、`prefix + A` のポップアップによる代替が不要になった
+- Claude Code の状態を `capture-pane` のヒューリスティックで推測する必要がなくなり、hooks によるイベント駆動の正確な状態が得られる
+- 2秒ごとのポーリングが不要になった
+
+## 仕組み
+
+各エージェントの hook が `tmux_pane_tree_hook_<app>` を呼び、プラグインが
+`~/.local/state/tmux-sidebar/pane-<pane_id>.json` に状態を書き込む。サイドバーは
+それを読んでバッジ（⏳ running / ❓ needs-input / ✅ done / ❌ error）を描画する。
+
+`tmux_pane_tree_hook_<app>` は `home.nix` の `tmux-pane-tree-hooks` が用意する
+PATH 上のラッパーで、Nix ストア上のフック本体を `exec` するだけのもの。
+プラグイン同梱の `install-agent-hooks.sh` は使っていない（tmux 設定を読むたびに
+実行されてバックアップが増え、フックにストアパスを直書きするため
+プラグイン更新で古いエントリが残るため）。
+
+## 配線箇所
+
+| エージェント | 設定ファイル | 内容 |
+| --- | --- | --- |
+| Claude Code | `~/.claude/settings.json` | `hooks` の 8 イベントに `tmux_pane_tree_hook_claude` |
+| Codex | `~/.codex/config.toml` | `notify = ["tmux_pane_tree_hook_codex"]` |
+| opencode | `home/opencode/plugins/tmux-pane-tree.js` | `tmux_pane_tree_hook_opencode` を spawn |
+| Pi | `~/.pi/agent/extensions/tmux-pane-tree.ts` | `tmux_pane_tree_hook_pi` を exec |
+
+`~/.claude/settings.json`・`~/.codex/config.toml`・`~/.pi/agent/extensions/` は
+Nix 管理外の通常ファイルなので、リポジトリには含まれない。
+
+## 使い方
+
+- `prefix + t` : サイドバーの表示/非表示
+- `prefix + T` : サイドバーにフォーカス
+- サイドバー内で `C-o` / `C-i` : ジャンプ履歴を戻る/進む
+
+## トラブルシューティング
+
+- 状態ファイルを直接確認: `cat ~/.local/state/tmux-sidebar/pane-%<n>.json`
+- フック単体の動作確認: `echo '{"hook_event_name":"Notification","notification_type":"permission","message":"test"}' | tmux_pane_tree_hook_claude`
+  （tmux ペイン内で実行すること。`$TMUX_PANE` から対象ペインを決めるため）
+- ラッパーの解決先: `readlink -f "$(command -v tmux_pane_tree_hook_claude)"`

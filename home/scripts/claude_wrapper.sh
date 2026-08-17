@@ -1,36 +1,21 @@
 #!/usr/bin/env bash
 
-# スクリプト終了時（正常終了、エラー、割り込み等）に必ず export を実行して
-# $EDITOR を `nvim` に戻す。また tmux のペイン内であれば、
-# agent_state_daemon に付けてもらった状態マークも消しておく。
-cleanup() {
-  export EDITOR="nvim"
-  if [ -n "${TMUX_PANE:-}" ]; then
-    tmux set-option -p -t "$TMUX_PANE" -u @agent_kind 2>/dev/null || true
-    tmux set-option -p -t "$TMUX_PANE" -u @agent_status 2>/dev/null || true
-  fi
-}
-trap cleanup EXIT
-
 # 一時的に $EDITOR を `nvim_ime` に変更
+# (exec でこのプロセスごと置き換わるため、元に戻す処理は不要。
+#  export はこのラッパープロセス内でのみ有効で、呼び出し元のシェルには影響しない)
 export EDITOR="nvim_ime"
 
-# tmux のペイン内で実行している場合、agent_state_daemon の
-# capture-pane ヒューリスティックスキャン対象としてこのペインを印付けする
-if [ -n "${TMUX_PANE:-}" ]; then
-  herdr_socket_path="/tmp/tmux-agent-state-$(whoami).sock"
-
-  if [ ! -S "$herdr_socket_path" ]; then
-    nohup agent_state_daemon >/tmp/agent_state_daemon.log 2>&1 &
-    disown
-  fi
-
-  tmux set-option -p -t "$TMUX_PANE" @agent_kind claude
-  tmux set-option -p -t "$TMUX_PANE" @agent_status working
-fi
+# 稼働状態の表示は tmux-pane-tree のサイドバーに移行したため、
+# agent_state_daemon による capture-pane ヒューリスティック判定は無効化した。
+# 状態は Claude Code の hooks (~/.claude/settings.json の
+# tmux_pane_tree_hook_claude) からイベント駆動で通知される。
+# 詳細は home/tmux/agent-status-dashboard.md を参照。
 
 # claude コマンドを実行（引数があれば引数も渡す）
-claude "$@"
-
-# nvim の終了コードを保存して終了
-exit $?
+#
+# exec で起動する理由: 子プロセスとして起動すると tmux の
+# #{pane_current_command} がラッパーの `bash` を報告してしまい、
+# tmux-pane-tree のサイドバーが `bash` を非エージェントのコマンドとみなして
+# ペインのラベルを `claude` ではなく `bash` と表示する。
+# exec でプロセスを置き換えれば `claude` と報告される。
+exec claude "$@"

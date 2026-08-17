@@ -26,6 +26,67 @@ let
   # kakehashi をインポート
   # kakehashi = import ./home/packages/kakehashi.nix { inherit pkgs lib; };
 
+  # tmux-pane-tree をインポート（nixpkgs 未収載のため自前でパッケージ化）
+  tmux-pane-tree = import ./home/packages/tmux-pane-tree.nix { inherit pkgs lib; };
+
+  # tmux-toggle-scratch をインポート（nixpkgs 未収載のため自前でパッケージ化）
+  tmux-toggle-scratch = import ./home/packages/tmux-toggle-scratch.nix { inherit pkgs lib; };
+
+  # tmux-pane-tree のエージェント連携フック用ラッパー
+  #
+  # プラグイン同梱の install-agent-hooks.sh は使わない。あれは tmux 設定を読む
+  # たびに実行され、(1) 各エージェントの設定ファイルのバックアップが毎回増える
+  # (2) フックのコマンドにストアパスを直書きするためプラグイン更新で古い
+  # エントリが残り GC で壊れる、という問題があるため。
+  # 代わりに PATH 上の安定した名前を各エージェントの設定から呼ぶ。
+  tmux-pane-tree-hooks =
+    let
+      hooksDir = "${tmux-pane-tree}/share/tmux-plugins/tmux-pane-tree/scripts/features/hooks";
+      mkHook =
+        app:
+        pkgs.writeShellScriptBin "tmux_pane_tree_hook_${app}" ''
+          exec "${hooksDir}/hook-${app}.sh" "$@"
+        '';
+    in
+    pkgs.symlinkJoin {
+      name = "tmux-pane-tree-hooks";
+      paths = map mkHook [
+        "claude"
+        "codex"
+        "opencode"
+        "pi"
+      ];
+    };
+
+  # tmux-toggle-scratch の F12 ワークアラウンド用ラッパー
+  # show-scratch-popup.bash は $BASH_SOURCE から自分の位置を求めて helper.bash を
+  # source するため、シンボリックリンク経由では読み込みに失敗する。
+  # 絶対パスで exec するラッパーを PATH に置いて tmux.conf から名前で呼ぶ
+  # （ストアパスを tmux.conf に書かずに済ませるため）
+  show-scratch-popup = pkgs.writeShellScriptBin "show_scratch_popup" ''
+    exec "${tmux-toggle-scratch}/share/tmux-plugins/tmux-toggle-scratch/scripts/show-scratch-popup.bash" "$@"
+  '';
+
+  # tmux プラグインの読み込みリスト
+  # ストアパスを tmux.conf に直接書くと nixpkgs 更新に追従できず、
+  # GC で参照先が消えると読み込みに失敗するため、
+  # 読み込み行だけを Nix で生成して tmux.conf から source-file する
+
+  # エントリポイントが実行可能なシェルスクリプトのプラグイン（TPM 標準の形式）
+  tmuxPluginsToRun = (with pkgs.tmuxPlugins; [
+    tmux-nova
+    continuum
+    resurrect
+    tmux-which-key
+    tmux-fzf
+  ]) ++ [ tmux-toggle-scratch ];
+
+  # エントリポイントが tmux の設定ファイルであるプラグイン
+  # run-shell では実行できない（126 で失敗する）ため source-file で読み込む。
+  # tmux-pane-tree は自身の位置を #{d:current_file} で解決しており、
+  # これは source-file 経由でないと正しく設定されない
+  tmuxPluginsToSource = [ tmux-pane-tree ];
+
   # User configuration constants
   username = "s-show";
   homeDirectory = "/home/${username}";
@@ -84,12 +145,14 @@ in
       tmux
       tmuxPlugins.continuum
       tmuxPlugins.resurrect
-      tmuxPlugins.mode-indicator
       tmuxPlugins.tmux-which-key
       tmuxPlugins.tmux-fzf
-      tmuxPlugins.tmux-thumbs
-      tmuxPlugins.gruvbox
       tmuxPlugins.tmux-nova
+      # tmux-toggle-scratch は nixpkgs 未収載のため home/packages/ で定義し、
+      # tmuxPluginsToRun 経由で読み込む。F12 ワークアラウンド用のラッパーのみ PATH に置く
+      show-scratch-popup
+      # tmux_pane_tree_hook_{claude,codex,opencode,pi} を PATH に置く
+      tmux-pane-tree-hooks
       # zellij
       herdr
 
@@ -156,6 +219,22 @@ in
     ".config/starship.toml".source = mkDotfileSymlink "home/starship.toml";
     ".config/superfile".source = mkDotfileSymlink "home/superfile";
     ".config/tmux/tmux.conf".source = mkDotfileSymlink "home/tmux/tmux.conf";
+    # tmux.conf から source-file される。ストアパスは Nix が解決するため
+    # プラグイン更新に自動追従し、この世代が GC ルートになるので消えない
+    ".config/tmux/plugins.conf".text = ''
+      # このファイルは home.nix が生成しています。直接編集しないでください。
+      # 読み込むプラグインの追加・削除は home.nix の
+      # tmuxPluginsToRun / tmuxPluginsToSource で行います。
+      # プラグインの設定 (set -g @...) は tmux.conf 側に書きます。
+    ''
+    + lib.concatMapStrings (p: ''
+      # ${p.name}
+      run-shell "${p.rtp}"
+    '') tmuxPluginsToRun
+    + lib.concatMapStrings (p: ''
+      # ${p.name}
+      source-file "${p.rtp}"
+    '') tmuxPluginsToSource;
     ".config/opencode/plugins".source = mkDotfileSymlink "home/opencode/plugins";
     # ".config/zellij".source = mkDotfileSymlink "home/zellij";
     # Neovim
