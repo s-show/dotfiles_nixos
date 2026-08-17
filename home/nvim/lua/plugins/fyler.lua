@@ -21,6 +21,10 @@ return {
           },
           mappings = {
             n = {
+              ["."] = {
+                action = 'toggle_ui',
+                args = { 'hidden_items' },
+              },
               ["|"] = { disabled = true },
               ["^"] = { disabled = true },
               ["<c-s>"] = {
