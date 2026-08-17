@@ -98,9 +98,9 @@ vim.api.nvim_create_autocmd(
           vim.cmd('normal! G')
         end
       end, { buffer = true, desc = 'restore command history.' })
-      vim.fn["ddc#custom#patch_global"]({
-        ui = 'none'
-      })
+      -- vim.fn["ddc#custom#patch_global"]({
+      --   ui = 'none'
+      -- })
     end
   }
 )
@@ -113,9 +113,9 @@ vim.api.nvim_create_autocmd(
       pcall(vim.keymap.del, 'n', '/')
       pcall(vim.keymap.del, 'n', '<Esc>')
       vim.keymap.set('n', '<ESC><ESC>', '<Cmd>nohlsearch<CR>', { silent = true })
-      vim.fn["ddc#custom#patch_global"]({
-        ui = 'pum'
-      })
+      -- vim.fn["ddc#custom#patch_global"]({
+      --   ui = 'pum'
+      -- })
     end
   }
 )
