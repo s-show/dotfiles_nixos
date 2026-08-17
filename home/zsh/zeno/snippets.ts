@@ -14,7 +14,7 @@ export default defineConfig(({ projectRoot, currentDirectory }) => ({
     },
     {
       name: "git clone",
-      keyword: "gm",
+      keyword: "gc",
       snippet: "git clone {{repository}}",
     },
     {
@@ -88,6 +88,16 @@ export default defineConfig(({ projectRoot, currentDirectory }) => ({
       name: "nb sync",
       keyword: "nbs",
       snippet: "nb sync",
+    },
+    {
+      name: "ssh",
+      keyword: "ssh",
+      snippet: "/mnt/c/Windows/System32/OpenSSH/ssh.exe",
+    },
+    {
+      name: "ssh-add",
+      keyword: "ssh-add",
+      snippet: "/mnt/c/Windows/System32/OpenSSH/ssh-add.exe",
     },
   ],
 }));

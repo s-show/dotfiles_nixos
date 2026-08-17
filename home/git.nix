@@ -24,6 +24,9 @@
         conflictStyle = "zdiff3";
       };
     };
+    extraConfig = {
+      core.sshCommand = "/mnt/c/Windows/System32/OpenSSH/ssh.exe";
+    };
   };
 
   programs.delta = {
