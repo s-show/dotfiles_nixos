@@ -1,4 +1,10 @@
-{ config, pkgs, lib, inputs, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  inputs,
+  ...
+}:
 
 let
   # Common Neovim wrapper arguments
@@ -20,43 +26,17 @@ let
   # Neovim nightly version from overlay
   neovim-nightly = pkgs.wrapNeovimUnstable neovim-sources.nightly commonWrapperArgs;
 
+  # zeno.zsh と組み合わせて動作確認済みの Deno を使用する
+  deno-2-8-3 = inputs.deno-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.deno;
+
   # wsl-notify-send パッケージをインポート
   wsl-notify-send = import ./home/packages/wsl-notify-send.nix { inherit pkgs lib; };
 
   # kakehashi をインポート
-  # kakehashi = import ./home/packages/kakehashi.nix { inherit pkgs lib; };
-
-  # tmux-pane-tree をインポート（nixpkgs 未収載のため自前でパッケージ化）
-  tmux-pane-tree = import ./home/packages/tmux-pane-tree.nix { inherit pkgs lib; };
+  kakehashi = import ./home/packages/kakehashi.nix { inherit pkgs lib; };
 
   # tmux-toggle-scratch をインポート（nixpkgs 未収載のため自前でパッケージ化）
   tmux-toggle-scratch = import ./home/packages/tmux-toggle-scratch.nix { inherit pkgs lib; };
-
-  # tmux-pane-tree のエージェント連携フック用ラッパー
-  #
-  # プラグイン同梱の install-agent-hooks.sh は使わない。あれは tmux 設定を読む
-  # たびに実行され、(1) 各エージェントの設定ファイルのバックアップが毎回増える
-  # (2) フックのコマンドにストアパスを直書きするためプラグイン更新で古い
-  # エントリが残り GC で壊れる、という問題があるため。
-  # 代わりに PATH 上の安定した名前を各エージェントの設定から呼ぶ。
-  tmux-pane-tree-hooks =
-    let
-      hooksDir = "${tmux-pane-tree}/share/tmux-plugins/tmux-pane-tree/scripts/features/hooks";
-      mkHook =
-        app:
-        pkgs.writeShellScriptBin "tmux_pane_tree_hook_${app}" ''
-          exec "${hooksDir}/hook-${app}.sh" "$@"
-        '';
-    in
-    pkgs.symlinkJoin {
-      name = "tmux-pane-tree-hooks";
-      paths = map mkHook [
-        "claude"
-        "codex"
-        "opencode"
-        "pi"
-      ];
-    };
 
   # tmux-toggle-scratch の F12 ワークアラウンド用ラッパー
   # show-scratch-popup.bash は $BASH_SOURCE から自分の位置を求めて helper.bash を
@@ -73,19 +53,15 @@ let
   # 読み込み行だけを Nix で生成して tmux.conf から source-file する
 
   # エントリポイントが実行可能なシェルスクリプトのプラグイン（TPM 標準の形式）
-  tmuxPluginsToRun = (with pkgs.tmuxPlugins; [
-    tmux-nova
-    continuum
-    resurrect
-    tmux-which-key
-    tmux-fzf
-  ]) ++ [ tmux-toggle-scratch ];
-
-  # エントリポイントが tmux の設定ファイルであるプラグイン
-  # run-shell では実行できない（126 で失敗する）ため source-file で読み込む。
-  # tmux-pane-tree は自身の位置を #{d:current_file} で解決しており、
-  # これは source-file 経由でないと正しく設定されない
-  tmuxPluginsToSource = [ tmux-pane-tree ];
+  tmuxPluginsToRun =
+    (with pkgs.tmuxPlugins; [
+      tmux-nova
+      continuum
+      resurrect
+      tmux-which-key
+      tmux-fzf
+    ])
+    ++ [ tmux-toggle-scratch ];
 
   # User configuration constants
   username = "s-show";
@@ -117,13 +93,11 @@ in
       cargo
       zig
       go
-      deno
+      deno-2-8-3
       nix-direnv
       age
       sops
       nodejs_24
-      # node2nix
-      # nodePkgs."vscode-languageserver-protocol-3.17.5"
       delta
       ghq
       zoxide
@@ -151,9 +125,6 @@ in
       # tmux-toggle-scratch は nixpkgs 未収載のため home/packages/ で定義し、
       # tmuxPluginsToRun 経由で読み込む。F12 ワークアラウンド用のラッパーのみ PATH に置く
       show-scratch-popup
-      # tmux_pane_tree_hook_{claude,codex,opencode,pi} を PATH に置く
-      tmux-pane-tree-hooks
-      # zellij
       herdr
 
       # Programming languages and runtimes
@@ -165,7 +136,6 @@ in
       # Language servers and formatters
       lua-language-server
       vim-language-server
-      # vscode-langservers-extracted
       nixd
       nixfmt
       bash-language-server
@@ -191,14 +161,13 @@ in
       wsl-notify-send
 
       # AI coding tools
-      # inputs.serena.packages.${pkgs.system}.default
-      inputs.llm-agents.packages.${pkgs.system}.codex
-      inputs.llm-agents.packages.${pkgs.system}.claude-code
-      inputs.llm-agents.packages.${pkgs.system}.gemini-cli
-      inputs.llm-agents.packages.${pkgs.system}.pi
-      # inputs.llm-agents.packages.${pkgs.system}.opencode
-      inputs.rtk-nixpkgs.legacyPackages.${pkgs.system}.rtk
-      inputs.self.packages.${pkgs.system}.graphify
+      inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
+      inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
+      inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.gemini-cli
+      inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
+      # inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode
+      inputs.rtk-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.rtk
+      inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.graphify
 
       # Path to windows App
       (pkgs.writeShellScriptBin "clip.exe" ''
@@ -230,13 +199,8 @@ in
     + lib.concatMapStrings (p: ''
       # ${p.name}
       run-shell "${p.rtp}"
-    '') tmuxPluginsToRun
-    + lib.concatMapStrings (p: ''
-      # ${p.name}
-      source-file "${p.rtp}"
-    '') tmuxPluginsToSource;
+    '') tmuxPluginsToRun;
     ".config/opencode/plugins".source = mkDotfileSymlink "home/opencode/plugins";
-    # ".config/zellij".source = mkDotfileSymlink "home/zellij";
     # Neovim
     ".config/nvim".source = mkDotfileSymlink "home/nvim";
     ".config/nvim_md".source = mkDotfileSymlink "home/nvim_md";
@@ -247,15 +211,11 @@ in
     ".local/bin/nvim_ime".source = mkDotfileSymlink "home/scripts/nvim_ime.sh";
     ".local/bin/nvim_demo".source = mkDotfileSymlink "home/scripts/nvim_demo.sh";
     ".local/bin/nvim_minimum".source = mkDotfileSymlink "home/scripts/nvim_minimum.sh";
-    "${homeDirectory}/.dotfiles/home/nvim_ime/lua/util/operate_tmux.lua".source =
-      mkDotfileSymlink "home/nvim/lua/util/operate_tmux.lua";
     # ZSH
     ".config/zsh".source = mkDotfileSymlink "home/zsh";
     ".config/sheldon/plugins.toml".source = mkDotfileSymlink "home/plugins.toml";
     # my script
     ".local/bin/flakes-update".source = mkDotfileSymlink "home/scripts/flakes-update.sh";
-    ".local/bin/flakes-and-node2nix-update".source =
-      mkDotfileSymlink "home/scripts/flakes-and-node2nix-update.sh";
     ".local/bin/notify".source = mkDotfileSymlink "home/scripts/notify.sh";
     ".local/bin/nbw".source = mkDotfileSymlink "home/scripts/wrap_nb.sh";
     ".local/bin/statusline-command".source = mkDotfileSymlink "home/scripts/statusline-command.sh";
@@ -265,10 +225,10 @@ in
     ".local/bin/gemini_wrapper".source = mkDotfileSymlink "home/scripts/gemini_wrapper.sh";
     ".local/bin/open_prompt_pane".source = mkDotfileSymlink "home/scripts/open_prompt_pane.sh";
     ".local/bin/tmux_pane_resize".source = mkDotfileSymlink "home/scripts/tmux_pane_resize.sh";
-    ".local/bin/get_winclipboard_image".source = mkDotfileSymlink "home/scripts/get_winclipboard_image.sh";
+    ".local/bin/get_winclipboard_image".source =
+      mkDotfileSymlink "home/scripts/get_winclipboard_image.sh";
     ".local/bin/agent_state_daemon".source = mkDotfileSymlink "home/scripts/agent_state_daemon.js";
     ".local/bin/agent_picker".source = mkDotfileSymlink "home/scripts/agent_picker.sh";
-    # tmux-which-key
     ".config/tmux/plugins/tmux-which-key/config.yaml".source =
       mkDotfileSymlink "home/tmux/tmux-which-key/config.yaml";
     ".local/share/tmux/plugins/tmux-which-key/init.tmux".source =
@@ -289,7 +249,6 @@ in
         "${homeDirectory}/.dotfiles/home/scripts/nvim_demo.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/nvim_minimum.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/flakes-update.sh" \
-        "${homeDirectory}/.dotfiles/home/scripts/flakes-and-node2nix-update.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/notify.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/wrap_nb.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/statusline-command.sh" \

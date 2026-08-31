@@ -1,12 +1,6 @@
 { pkgs, ... }:
 {
   programs.git = {
-    settings = {
-      user = {
-        email = "s1shimz@gmail.com";
-        name = "s-show";
-      };
-    };
     enable = true;
     # delta = {
     #   enable = true;
@@ -17,14 +11,16 @@
     #   };
     # };
     settings = {
+      user = {
+        email = "s1shimz@gmail.com";
+        name = "s-show";
+      };
       delta = {
         navigate = true;
       };
       merge = {
         conflictStyle = "zdiff3";
       };
-    };
-    extraConfig = {
       core.sshCommand = "/mnt/c/Windows/System32/OpenSSH/ssh.exe";
     };
   };

@@ -5,12 +5,18 @@
 # NixOS-WSL specific options are documented on the NixOS-WSL repository:
 # https://github.com/nix-community/NixOS-WSL
 
-{ config, lib, pkgs, inputs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   hostname =
-    if pkgs.system == "x86_64-linux" then
+    if pkgs.stdenv.hostPlatform.system == "x86_64-linux" then
       "desktop"
-    else if pkgs.system == "aarch64-linux" then
+    else if pkgs.stdenv.hostPlatform.system == "aarch64-linux" then
       "zenbook"
     else
       "generic";

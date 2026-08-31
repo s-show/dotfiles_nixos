@@ -1,6 +1,0 @@
-[
-  "@anthropic-ai/claude-code",
-  "@openai/codex",
-  { "vscode-languageserver-protocol": "3.17.5" },
-  "@brave/brave-search-mcp-server"
-]
