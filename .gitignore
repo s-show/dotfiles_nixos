@@ -2,3 +2,8 @@
 result
 result-*
 Session.vim
+
+# Local/generated tool artifacts
+.vite/
+*.graphify-bak
+graphify-out/
