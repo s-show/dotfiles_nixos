@@ -1,1 +1,1 @@
-/nix/store/1xg3yrlwpyl8pk8x5cfmwyrbi9qh7nkk-home-manager-files/.dotfiles/home/nvim_ime/lua/util/operate_tmux.lua
+../../../nvim/lua/util/operate_tmux.lua

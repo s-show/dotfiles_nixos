@@ -7,3 +7,4 @@ Session.vim
 .vite/
 *.graphify-bak
 graphify-out/
+nvim.log

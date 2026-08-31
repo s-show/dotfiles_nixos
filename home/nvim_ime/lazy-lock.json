@@ -1,4 +1,5 @@
 {
+  "bamboo.nvim": { "branch": "master", "commit": "1309bc88bffcf1bedc3e84e7fa9004de93da774a" },
   "cyberdream.nvim": { "branch": "main", "commit": "a43b45423e8494898c353c0604e0b2e4e99bd056" },
   "ddc-filter-matcher_head": { "branch": "main", "commit": "7a955d2f6a44e39687459f8f3a22f4daa063a981" },
   "ddc-filter-sorter_rank": { "branch": "main", "commit": "eed3cb33b3ae3f9128257fcfb95e0511d1b13891" },
