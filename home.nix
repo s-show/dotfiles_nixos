@@ -285,6 +285,7 @@ in
     ./home/git.nix
     ./home/direnv.nix
     ./home/opencode/opencode.nix
+    ./home/zoxide/zoxide.nix
   ];
 
   programs.agent-skills = {

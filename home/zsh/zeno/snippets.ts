@@ -18,6 +18,11 @@ export default defineConfig(({ projectRoot, currentDirectory }) => ({
       snippet: "git clone {{repository}}",
     },
     {
+      name: "git log",
+      keyword: "gl",
+      snippet: "git log --graph --decorate",
+    },
+    {
       name: "branch",
       keyword: "B",
       snippet: "git symbolic-ref --short HEAD",
