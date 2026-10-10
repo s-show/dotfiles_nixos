@@ -1,7 +1,5 @@
 -- Esc 二連打で検索でヒットした箇所のハイライトを消去する
-vim.keymap.set('n', '<ESC><ESC>', '<Cmd>nohlsearch<CR>',
-{ silent = true }
-)
+vim.keymap.set('n', '<ESC><ESC>', '<Cmd>nohlsearch<CR>', { silent = true })
 
 -- set help file language
 vim.opt.helplang = 'ja'
@@ -77,24 +75,10 @@ vim.opt.autoread = true
 -- カーソル下の単語をハイライトする
 -- https://zenn.dev/itmammoth/articles/e6d84bc346c78a#1.-%E3%82%AB%E3%83%BC%E3%82%BD%E3%83%AB%E4%B8%8B%E3%81%AE%E5%8D%98%E8%AA%9E%E3%82%92%E3%83%8F%E3%82%A4%E3%83%A9%E3%82%A4%E3%83%88%E3%81%99%E3%82%8B 参照
 vim.keymap.set('n', '<space><space>', function()
-  vim.fn.setreg('/', vim.fn.expand('<cword>'))
-  vim.opt.hlsearch = true
-end,
-{ desc = "Highlight word under cursor" }
-)
-
--- カーソル下の単語のヘルプを開く
--- vim.cmd.help(vim.fn.expand('<cword>')) を rhs に直接設定すると
--- なぜかエラーになるので、コールバック関数で呼び出している。
-vim.keymap.set('n', '<leader>H',
-  function()
-    vim.cmd [[echon '']]
-    local pcall_result, _ = pcall(vim.cmd.help, vim.fn.expand('<cword>'))
-    if pcall_result ~= true then
-      vim.notify('keyword not found in help.', vim.log.levels.WARN)
-    end
+    vim.fn.setreg('/', vim.fn.expand('<cword>'))
+    vim.opt.hlsearch = true
   end,
-{ desc = 'Open help under the cursor' }
+  { desc = "Highlight word under cursor" }
 )
 
 -- `K` をタイプするとカーソル下のキーワードのヘルプを表示
@@ -118,7 +102,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
   pattern = "*",
   callback = function()
     if vim.v.event.operator == "y" then
-      vim.hl.on_yank({ timeout = 300 })
+      vim.hl.hl_op({ timeout = 300 })
     end
   end,
   desc = 'Highlight yank strings',
@@ -149,16 +133,16 @@ vim.api.nvim_create_autocmd('QuitPre', {
   desc = 'Close all special buffers and quit Neovim',
 })
 
-vim.keymap.set('x', '<C-a>', function ()
+vim.keymap.set('x', '<C-a>', function()
   local line = vim.fn.getline('.')
   local col = line:match('^%s*()') or 1
   vim.fn.cursor(vim.fn.line('.'), col - 1)
 end, { desc = '先頭非空白文字まで選択' })
-vim.keymap.set('x', '<C-e>', function ()
+vim.keymap.set('x', '<C-e>', function()
   local line = vim.fn.getline('.')
   vim.fn.cursor(vim.fn.line('.'), #line)
 end, { desc = '行末まで選択' })
-vim.keymap.set('x', 'v', function ()
+vim.keymap.set('x', 'v', function()
   local mode = vim.api.nvim_get_mode().mode
   if mode == 'v' then
     vim.api.nvim_input('V')
