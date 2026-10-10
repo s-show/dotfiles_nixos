@@ -1,3 +1,0 @@
-return {
-  "Shougo/pum.vim",
-}
