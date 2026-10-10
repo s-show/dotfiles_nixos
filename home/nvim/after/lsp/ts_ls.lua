@@ -8,6 +8,7 @@ local ts_inlay = {
   includeInlayEnumMemberValueHints = true,
 }
 
+---@type vim.lsp.Config
 return {
   init_options = {
     hostInfo = "neovim",

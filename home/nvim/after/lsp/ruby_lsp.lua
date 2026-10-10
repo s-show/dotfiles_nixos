@@ -1,4 +1,4 @@
--- Nix 言語の LSP 設定
+-- upstream (nvim-lspconfig) の ruby_lsp に対する上書き
 ---@brief
 ---
 --- https://shopify.github.io/ruby-lsp/
@@ -12,6 +12,7 @@
 --- ```sh
 --- gem install ruby-lsp
 --- ```
+---@type vim.lsp.Config
 return {
   cmd = { 'ruby-lsp' },
   filetypes = { 'ruby', 'eruby' },

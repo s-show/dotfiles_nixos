@@ -32,9 +32,6 @@ let
   # wsl-notify-send パッケージをインポート
   wsl-notify-send = import ./home/packages/wsl-notify-send.nix { inherit pkgs lib; };
 
-  # kakehashi をインポート
-  kakehashi = import ./home/packages/kakehashi.nix { inherit pkgs lib; };
-
   # tmux-toggle-scratch をインポート（nixpkgs 未収載のため自前でパッケージ化）
   tmux-toggle-scratch = import ./home/packages/tmux-toggle-scratch.nix { inherit pkgs lib; };
 
@@ -134,12 +131,20 @@ in
       gcc
 
       # Language servers and formatters
-      lua-language-server
-      vim-language-server
-      nixd
-      nixfmt
+      # 対応する Neovim 側の有効化一覧は home/nvim/lua/lsp/init.lua の servers。
+      # 実行ファイル名（bin）とパッケージ名を揃えること。
       bash-language-server
-      kdlfmt
+      clang-tools # bin/clangd
+      emmet-language-server
+      lua-language-server
+      nixd
+      ruby-lsp
+      typescript-language-server
+      vim-language-server
+      vscode-langservers-extracted # vscode-html/css/json/yaml-language-server
+      # formatters
+      kdlfmt # home/nvim/after/ftplugin/kdl.lua の formatprg
+      nixfmt # nixd の settings.nixd.formatting.command
 
       # tree-sitter
       tree-sitter

@@ -1,4 +1,20 @@
-vim.lsp.config('lua_ls', {
+-- upstream (nvim-lspconfig) の lua_ls に対する上書き。
+-- vim.lsp.config('lua_ls', {...}) と return の両方で定義していたが、
+-- after/lsp/<name>.lua は return した table が upstream とマージされるだけでよい。
+---@type vim.lsp.Config
+return {
+  cmd = { 'lua-language-server' },
+  filetypes = { 'lua' },
+  root_markers = {
+    '.luarc.json',
+    '.luarc.jsonc',
+    '.luacheckrc',
+    '.stylua.toml',
+    'stylua.toml',
+    'selene.toml',
+    'selene.yml',
+    '.git',
+  },
   on_init = function(client)
     if client.workspace_folders then
       local path = client.workspace_folders[1].name
@@ -12,57 +28,34 @@ vim.lsp.config('lua_ls', {
 
     client.config.settings.Lua = vim.tbl_deep_extend('force', client.config.settings.Lua, {
       runtime = {
-        -- Tell the language server which version of Lua you're using (most
-        -- likely LuaJIT in the case of Neovim)
+        -- 使う Lua のバージョン (Neovim ならほぼ LuaJIT)
         version = 'LuaJIT',
-        -- Tell the language server how to find Lua modules same way as Neovim
+        -- Neovim と同じ方法で Lua モジュールを探す
         -- (see `:h lua-module-load`)
         path = {
           'lua/?.lua',
           'lua/?/init.lua',
         },
       },
-      -- Make the server aware of Neovim runtime files
+      -- Neovim の runtime ファイルを言語サーバーに認識させる
       workspace = {
         checkThirdParty = false,
         library = {
           vim.env.VIMRUNTIME
-          -- Depending on the usage, you might want to add additional paths
-          -- here.
-
+          -- 必要ならここに追加パスを足す
           -- '${3rd}/luv/library'
           -- '${3rd}/busted/library'
         }
-        -- Or pull in all of 'runtimepath'.
-        -- NOTE: this is a lot slower and will cause issues when working on
-        -- your own configuration.
-        -- See https://github.com/neovim/nvim-lspconfig/issues/3189
-        -- library = {
-        --   vim.api.nvim_get_runtime_file('', true),
-        -- }
+        -- 'runtimepath' 全体を使う方法（遅くなるため自分の設定には不向き）。
+        -- library = vim.api.nvim_get_runtime_file('', true),
       }
     })
   end,
   settings = {
     Lua = {
       semantic = {
-        enable = false
+        enable = false,
       },
-    }
-  }
-})
-
-return {
-  cmd = { 'lua-language-server' },
-  filetypes = { 'lua' },
-  root_markers = {
-    '.luarc.json',
-    '.luarc.jsonc',
-    '.luacheckrc',
-    '.stylua.toml',
-    'stylua.toml',
-    'selene.toml',
-    'selene.yml',
-    '.git',
+    },
   },
 }
