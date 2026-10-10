@@ -187,6 +187,7 @@ in
     # App
     ".config/starship.toml".source = mkDotfileSymlink "home/starship.toml";
     ".config/superfile".source = mkDotfileSymlink "home/superfile";
+    ".config/herdr/config.toml".source = mkDotfileSymlink "home/herdr/config.toml";
     ".config/tmux/tmux.conf".source = mkDotfileSymlink "home/tmux/tmux.conf";
     # tmux.conf から source-file される。ストアパスは Nix が解決するため
     # プラグイン更新に自動追従し、この世代が GC ルートになるので消えない
