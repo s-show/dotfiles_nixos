@@ -1,0 +1,34 @@
+diff --git a/lua/skkelua/init.lua b/lua/skkelua/init.lua
+--- a/lua/skkelua/init.lua
++++ b/lua/skkelua/init.lua
+@@ -170,6 +170,11 @@
+ 	if notation_str == "<c-y>" and completed then
+ 		return native_confirm_key(complete_type)
+ 	end
++	-- 候補が選択中の <Tab> も <C-y> と同様に補完の確定へ渡す。
++	-- 加えないと <tab> は状態別キーマップの passThrough に落ちて無音で消費される
++	if notation_str == "<tab>" and completed then
++		return native_confirm_key(complete_type)
++	end
+ 	return nil
+ end
+ 
+@@ -197,7 +202,7 @@
+ ---@param state_type string
+ ---@return boolean
+ local function should_finalize_completion(notation_str, state_type)
+-	if notation_str == "<c-y>" or notation_str == "<cr>" then
++	if notation_str == "<c-y>" or notation_str == "<cr>" or notation_str == "<tab>" then
+ 		return true
+ 	end
+ 	if not require("skkelua.config").config.completion.insertOnSelect then
+@@ -283,7 +288,8 @@
+ 		then
+ 			-- 選択中の skkelua の候補は native の確定 (<C-y>) でなく、自前の出力で確定する
+ 			prefix = finalize_completion(context, data, sel_item.word)
+-			if notation_str == "<c-y>" or (notation_str == "<cr>" and config.eggLikeNewline) then
++			if notation_str == "<c-y>" or notation_str == "<tab>"
++				or (notation_str == "<cr>" and config.eggLikeNewline) then
+ 				return prefix
+ 			end
+ 		else

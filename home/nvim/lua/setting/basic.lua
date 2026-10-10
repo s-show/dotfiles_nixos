@@ -6,8 +6,55 @@ vim.keymap.set('n', '<ESC><ESC>', '<Cmd>nohlsearch<CR>',
 -- set help file language
 vim.opt.helplang = 'ja'
 
--- skkeleton + ddc.vim で変換候補が出たら一番上を自動的に選択するための設定
-vim.opt.completeopt = 'menu,menuone'
+-- built in completion
+vim.opt.autocomplete = true
+vim.opt.autocompletedelay = 200
+-- ポップアップメニューに罫線を追加
+vim.opt.pumborder = 'rounded'
+vim.opt.winborder = 'rounded'
+vim.opt.complete = '.^5,d^5,o^10,t^5,f'
+vim.opt.completeopt = { 'menu', 'menuone', 'noinsert',  'popup' } -- popupを入れると候補の説明がプレビューされる
+
+-- 補完ポップアップを MIN_CHARS 文字以上入力してから表示する
+-- 'autocomplete' には文字数の閾値を設定するオプションがない (時間指定の autocompletedelay のみ)
+-- https://github.com/vim/vim/issues/19570
+-- 文字挿入「前」の InsertCharPre で判定することで、ちょうど MIN_CHARS 文字目で表示される。
+-- 手動補完 (<C-x><C-o> など) は 'autocomplete' の on/off に影響されないため従来通り使える。
+local COMPLETION_MIN_CHARS = 2
+local completion_au_group = vim.api.nvim_create_augroup('CompletionMinChars', { clear = true })
+-- カーソル直前 (任意で次の文字を含めた) のキーワード長を返す
+local function completion_keyword_len(next_char)
+  local col = vim.api.nvim_win_get_cursor(0)[2] + 1
+  local before = vim.api.nvim_get_current_line():sub(1, col) .. (next_char or '')
+  return #vim.fn.matchstr(before, [[\k\+$]]) -- iskeyword 基準
+end
+vim.api.nvim_create_autocmd('InsertEnter', {
+  group = completion_au_group,
+  desc = 'InsertEnter 時点でキーワードが MIN_CHARS 文字未満なら autocomplete を抑止',
+  callback = function()
+    vim.opt.autocomplete = completion_keyword_len() >= COMPLETION_MIN_CHARS
+  end,
+})
+vim.api.nvim_create_autocmd('InsertCharPre', {
+  group = completion_au_group,
+  desc = '挿入予定の文字を含めたキーワード長で autocomplete の on/off を切り替え',
+  callback = function()
+    vim.opt.autocomplete = completion_keyword_len(vim.v.char) >= COMPLETION_MIN_CHARS
+  end,
+})
+
+-- HACK: ドキュメントポップアップに無理やりボーダーを付ける
+-- 現状 winborder や completeopt=popup だけではドキュメントfloatのボーダーを制御できない
+-- https://github.com/neovim/neovim/issues/38248
+-- 将来的に completepopup オプション等が実装されればこのワークアラウンドは不要になる
+local orignal_complete_set = vim.api.nvim__complete_set
+vim.api.nvim__complete_set = function(...)
+  local result = orignal_complete_set(...)
+  if result and result.winid then
+    pcall(vim.api.nvim_win_set_config, result.winid, { border = 'rounded' })
+  end
+  return result
+end
 
 -- `w`や`q`などのコマンドをコマンド履歴に残さないようにする設定
 vim.api.nvim_create_autocmd("ModeChanged", {
