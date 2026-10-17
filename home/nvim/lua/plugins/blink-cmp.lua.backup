@@ -1,10 +1,6 @@
 return {
   "saghen/blink.cmp",
-  dependencies = {
-    "Xantibody/blink-cmp-skkeleton",
-    "vim-skk/skkeleton",
-    "vim-denops/denops.vim",
-  },
+  dependencies = {},
   version = '1.*',
   opts = {
     keymap = {
@@ -17,19 +13,8 @@ return {
       ["<Space>"] = {},
     }, -- Required: Let skkeleton handle Space
     sources = {
-      default = function(ctx)
-        if require("blink-cmp-skkeleton").is_enabled() then
-          return { "skkeleton" }
-        else
-          return { "lsp", "path", "snippets", "buffer", "cmdline" }
-        end
-      end,
-      providers = {
-        skkeleton = {
-          name = "skkeleton",
-          module = "blink-cmp-skkeleton",
-        },
-      },
+      default = { "lsp", "path", "snippets", "buffer", "cmdline" },
+      providers = {},
       min_keyword_length = function(ctx)
         -- :wq, :qa -> menu doesn't popup
         -- :Lazy, :wqa -> menu popup
@@ -52,7 +37,7 @@ return {
       },
       list = {
         selection = {
-          auto_insert = true,
+          auto_insert = false,
         }
       }
     },

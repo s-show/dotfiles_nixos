@@ -56,6 +56,13 @@ return {
       semantic = {
         enable = false,
       },
+      -- ファイル内の単語を補完候補にしない。
+      -- lua_ls は非 ASCII 文字を単語構成文字として扱うため、日本語コメントでは
+      -- 次の ASCII 文字までの文章全体が 1 語になり、skkelua で入力した語を含む
+      -- 文章が丸ごと補完候補に出てしまう
+      -- completion = {
+      --   showWord = 'Disable',
+      -- },
     },
   },
 }
