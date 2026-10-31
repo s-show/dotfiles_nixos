@@ -1,6 +1,6 @@
 return {
   {
-    'nvim-mini/mini.nvim',
+    'nvim-mini/mini.test',
     version = false,
     lazy = true,
     opts = {}
