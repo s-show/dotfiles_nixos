@@ -172,7 +172,6 @@ in
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
       # inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode
       inputs.rtk-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.rtk
-      inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.graphify
 
       # Path to windows App
       (pkgs.writeShellScriptBin "clip.exe" ''
