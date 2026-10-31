@@ -4,6 +4,7 @@
 require('setting/keymapping')
 require('setting.user_interface')
 require('setting.basic')
+require('setting.completion')
 
 -- Bootstrap lazy.nvim
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"

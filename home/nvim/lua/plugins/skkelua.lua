@@ -40,6 +40,7 @@ return {
         end
       end, { expr = true })
 
+      -- ctrl-e でキャンセルする
       vim.keymap.set("i", "<C-e>", function()
         local phase = require("skkelua").phase()
         if vim.tbl_contains(
@@ -143,6 +144,7 @@ return {
         end
       })
 
+      -- 設定ファイルを読み込んだ時点で初期化することですぐに使えるようにしている
       require("skkelua").initialize()
     end,
   }
