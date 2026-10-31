@@ -12,14 +12,12 @@ Most user-facing configuration lives under `home/`:
   - `home/tmux/tmux-which-key/`: custom tmux-which-key config and init script
 - `home/scripts`: helper scripts used by Home Manager symlinks (AI tool wrappers, tmux pane resizers, etc.)
 - `home/packages`: local Nix package definitions (`wsl-notify-send.nix`)
-- `home/opencode/`: OpenCode plugins (`notification.js`, `env-protection.js`)
 
 Additional modules imported by `home.nix`:
 - `home/zsh/zsh.nix`
 - `home/fzf.nix`
 - `home/git.nix`
 - `home/direnv.nix`
-- `home/opencode/opencode.nix`
 
 ## Build, Test, and Development Commands
 - `nix flake check`: validate flake evaluation and module wiring
@@ -47,4 +45,4 @@ Document any manual verification in the PR when behavior cannot be checked autom
 ## Commit & Pull Request Guidelines
 Recent history uses short, imperative commit messages, often in Japanese, for example `tmux の操作性アップのための設定を追加`. Keep commits scoped to one change.
 
-jRs should include a short summary, affected machine targets if relevant, validation commands run, and screenshots only when changing visible terminal UI behavior. Never include `keys.txt` or decrypted secrets; the pre-commit hook blocks `keys.txt` by name.
+PRs should include a short summary, affected machine targets if relevant, validation commands run, and screenshots only when changing visible terminal UI behavior. Never include `keys.txt` or decrypted secrets; the pre-commit hook blocks `keys.txt` by name.
