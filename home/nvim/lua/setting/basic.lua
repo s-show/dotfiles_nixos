@@ -30,6 +30,11 @@ vim.api.nvim__complete_set = function(...)
   end
   return result
 end
+-- netrw 無効化
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+vim.g.loaded_netrwSettings = 1
+vim.g.loaded_netrwFileHandlers = 1
 
 -- `w`や`q`などのコマンドをコマンド履歴に残さないようにする設定
 vim.api.nvim_create_autocmd("ModeChanged", {
