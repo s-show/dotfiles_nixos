@@ -28,6 +28,13 @@ vim.opt.laststatus = 1
 vim.opt.breakindent = true
 vim.opt.formatoptions = 'l'
 vim.opt.lbr = true
+vim.opt.guicursor = table.concat({
+  "n-v:block",   -- ノーマル/ビジュアル/コマンドライン
+  "i-c-t:ver25", -- 挿入/コマンドライン/ターミナルモード
+  "r-cr:hor50",  -- 置換モード
+  "o:hor75",     -- オペレータペンディングモード
+}, ",")
+
 
 --=======================================================================================
 -- Tab系
@@ -42,3 +49,82 @@ vim.opt.shiftwidth = 2
 -- vim.opt.winblend = 0 -- ウィンドウの不透明度
 -- vim.opt.pumblend = 0 -- ポップアップメニューの不透明度
 vim.opt.pumheight = 15 -- 補完候補の表示数の上限
+
+--=======================================================================================
+-- cmdline 系
+--=======================================================================================
+local ok, extui = pcall(require, 'vim._core.ui2')
+if ok then
+  extui.enable({
+    enable = true, -- extuiを有効化
+    msg = {
+      targets = {
+        'cmd',
+        'msg',
+        'pager'
+      },
+    },
+  })
+  vim.opt.messagesopt.maxheight = 0.5  -- Maximum height.
+  vim.opt.messagesopt.timeout = 4000  -- Time a message is visible in the message window.
+
+  vim.opt.cmdheight = 0
+
+  -- local extui_colorscheme = "dayfox"
+  -- local set_ui2_colorscheme = 0
+
+  -- extuiのカラースキームを自動設定
+  -- local augroup = vim.api.nvim_create_augroup("extui-cmdline", {})
+  -- vim.api.nvim_create_autocmd("CmdlineEnter", {
+  --   group = augroup,
+  --   callback = function()
+  --     if set_ui2_colorscheme ~= 0 then
+  --       if not require("vim._core.ui2").cfg.enable then
+  --         return
+  --       end
+  --       local extuiwins = extui.wins
+  --       for _, w in pairs(extuiwins) do
+  --         require("styler").set_theme(w, { colorscheme = extui_colorscheme })
+  --       end
+  --       set_ui2_colorscheme = 1
+  --     end
+  --   end,
+  -- })
+
+  local function hide_msgbox()
+    -- 表示中のウィンドウ一覧を取得
+    local wins = vim.api.nvim_tabpage_list_wins(vim.api.nvim_get_current_tabpage())
+
+    -- ウィンドウごとに表示中のバッファのファイルタイプを確認
+    -- msgboxを見つけたらhideして、関数を終了
+    for _, win in ipairs(wins) do
+      local buf = vim.api.nvim_win_get_buf(win)
+      local ft = vim.bo[buf].filetype
+      if ft == "msgbox" then
+        vim.api.nvim_win_set_config(win, { hide = true })
+        return
+      end
+    end
+  end
+
+  vim.keymap.set("n", "<C-L>", function()
+    hide_msgbox()
+    return "<Cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-L><CR>"
+  end, { expr = true })
+end
+
+function Win_list()
+  -- 表示中のウィンドウ一覧を取得
+  local tabs = vim.api.nvim_list_tabpages()
+  for _, tab in ipairs(tabs) do
+    local wins = vim.api.nvim_tabpage_list_wins(tab)
+    for _, win in ipairs(wins) do
+      local buf = vim.api.nvim_win_get_buf(win)
+      local buftype = vim.api.nvim_get_option_value('buftype', { buf = buf })
+      local ft = vim.bo[buf].filetype
+      local name = vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(win))
+      vim.notify('bufnum: ' .. buf .. ', buftype: ' .. buftype .. ', filetype: ' .. ft .. ', name: ' .. name)
+    end
+  end
+end
+
