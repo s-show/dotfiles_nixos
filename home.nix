@@ -145,6 +145,7 @@ in
       # formatters
       kdlfmt # home/nvim/after/ftplugin/kdl.lua の formatprg
       nixfmt # nixd の settings.nixd.formatting.command
+      gopls
 
       # tree-sitter
       tree-sitter
