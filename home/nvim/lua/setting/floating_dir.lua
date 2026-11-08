@@ -329,14 +329,24 @@ local function open_in_win(file, winid)
   vim.bo[buf].buflisted = true
 end
 
--- dir バッファを閉じる（一覧バッファは unlisted にして unload する）.
--- buflisted は必ず bufnr 側で外す. vim.bo だと「カレント」を書き換える.
+-- dir バッファを閉じる. bufhidden='wipe' なのでウィンドウから外れた時点で wipe される
+-- (nvim_win_close でも nvim_win_set_buf / :edit での差し替えでも発火する).
+-- wipe されればバッファリストからも消えるため, 以前の様な buflisted=false + unload=true
+-- (unload=true は :bunload 相当で wipe しない = loaded=0 の幽霊を残す) は行わない.
 local function close_dir(bufnr)
   if not api.nvim_buf_is_valid(bufnr) then
     return
   end
-  vim.bo[bufnr].buflisted = false
-  api.nvim_buf_delete(bufnr, { unload = true })
+  -- 表示中のウィンドウを閉じる (ここで wipe が発火しうる).
+  -- wipe されると bufnr が無効になるので windows は先に取り出しておく.
+  for _, winid in ipairs(fn.getbufinfo(bufnr)[1].windows) do
+    pcall(api.nvim_win_close, winid, false)
+  end
+  -- 表示ウィンドウが無く wipe が発火しなかった場合 (開きかけ等) の掃除.
+  -- 唯一のウィンドウに表示されていた場合は pcall で落ちるためこの枝で拾う.
+  if api.nvim_buf_is_valid(bufnr) then
+    pcall(api.nvim_buf_delete, bufnr, { force = false })
+  end
 end
 
 -- 一覧を開く先のウィンドウ. 単一ウィンドウのとき winnr('#') は 0 で,
@@ -399,7 +409,7 @@ local keymap_help
 local KEYMAPS = {
   {
     lhs = 'q',
-    desc = '閉じる（一覧バッファを unload）',
+    desc = '閉じる（一覧ウィンドウを閉じてバッファを wipe）',
     rhs = function(b)
       return function() close_dir(b) end
     end,
@@ -546,8 +556,10 @@ api.nvim_create_autocmd('FileType', {
   group = augroup,
   callback = function()
     -- nvim.dir は buftype=nowrite を設定するが bufhidden は触らない.
-    -- 一覧は unlist + unload で残す運用なので 'delete' は意味と矛盾する
-    -- (unload 時に buffer が wipe される). 'hide' で unload 保持に揃える.
-    vim.bo.bufhidden = 'hide'
+    -- 一覧は残さない運用なので 'wipe': ウィンドウから外れた瞬間に消す.
+    -- 子/親ディレクトリへの移動 (:edit 差し替え) でも発火するため, 探索の途中で
+    -- 通り過ぎた dir バッファが loaded=0 listed=1 の幽霊として残らなくなる.
+    -- 展開状態 (fold)・カーソル行・b: 変数は wipe で失われる点は注意.
+    vim.bo.bufhidden = 'wipe'
   end
 })

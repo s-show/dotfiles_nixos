@@ -1,6 +1,11 @@
 -- upstream (nvim-lspconfig) の lua_ls に対する上書き。
 -- vim.lsp.config('lua_ls', {...}) と return の両方で定義していたが、
 -- after/lsp/<name>.lua は return した table が upstream とマージされるだけでよい。
+
+-- Neovim 既定の publishDiagnostics ハンドラ (後でラップして使う)。
+-- after/lsp はプラグイン読み込み後に読されるため、ここではまだ組み込みの実体が入っている。
+local publish_diagnostics = vim.lsp.handlers['textDocument/publishDiagnostics']
+
 ---@type vim.lsp.Config
 return {
   cmd = { 'lua-language-server' },
@@ -64,5 +69,21 @@ return {
         showWord = 'Disable',
       },
     },
+  },
+  -- workspace 診断で「診断を入れるためだけ」のバッファを作らせない。
+  -- Neovim 既定のハンドラは publishDiagnostics の URI を vim.fn.bufadd() でバッファに
+  -- 解決するため、開いていないファイルが `:ls!` に loaded=0 listed=0 で残る (実測 5 件)。
+  -- 開いていないファイル分は diagnostics を空にして流すので、
+  -- 開いているファイル自身の診断はそのまま残る (実測: 幽霊 0 件 / 診断 1 件)。
+  -- 注意: settings.Lua.diagnostics.workspaceDelay = -1 や workspaceEvent = 'None' は
+  -- 開いているファイルの診断まで止まるため使わない (実測: 診断 0 件になった)。
+  handlers = {
+    ['textDocument/publishDiagnostics'] = function(err, result, ctx, config)
+      local fname = result and result.uri and vim.uri_to_fname(result.uri)
+      if fname and vim.fn.bufloaded(fname) ~= 1 then
+        result = { uri = result.uri, diagnostics = {} }
+      end
+      return publish_diagnostics(err, result, ctx, config)
+    end,
   },
 }

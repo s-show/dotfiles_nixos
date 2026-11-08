@@ -1,6 +1,15 @@
 -- skkeleton + ddc.vim で変換候補が出たら一番上を自動的に選択するための設定
 vim.opt.completeopt = 'menu,menuone'
 
+-- フローティングウィンドウのボーダーを角丸にする
+vim.opt.winborder = 'rounded'
+
+-- netrw 無効化
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+vim.g.loaded_netrwSettings = 1
+vim.g.loaded_netrwFileHandlers = 1
+
 -- c, x, s で削除した内容をレジスタに保存しない
 -- https://zenn.dev/itmammoth/articles/e6d84bc346c78a#10.-x%E3%82%84s%E3%81%A7%E3%81%AF%E3%83%A4%E3%83%B3%E3%82%AF%E3%81%97%E3%81%AA%E3%81%84 参照
 vim.keymap.set('n', 'c', '\"_c')

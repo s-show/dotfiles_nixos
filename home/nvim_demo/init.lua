@@ -3,6 +3,7 @@
 -- 読み込み順は適宜調整している。
 require('setting/keymapping')
 require('setting.user_interface')
+require('setting.basic')
 
 -- Bootstrap lazy.nvim
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
@@ -35,10 +36,10 @@ require("lazy").setup({
 
 -- 分割した設定ファイルを読み込む
 require('setting.colorscheme')
-require('setting.basic')
 require('setting.lexima')
 require('setting.pum')
 require('setting.ddc')
 require('setting.skkeleton')
 require('setting.clipboard')
 require('setting.nvim-keycastr')
+require('setting.floating_dir')
