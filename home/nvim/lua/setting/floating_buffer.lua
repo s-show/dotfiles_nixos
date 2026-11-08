@@ -1,6 +1,7 @@
 -- フローティングウィンドウでバッファリストを表示してバッファを選択する
 
 local float_win = require('util.floating_window')
+local tag_match = require('util.tag_match')
 
 local api = vim.api
 local map = vim.keymap
@@ -9,41 +10,64 @@ local fn = vim.fn
 local LEVEL = vim.log.levels
 
 local function warn(msg)
-  vim.notify('dir: ' .. msg, LEVEL.WARN)
+  vim.notify('buffer: ' .. msg, LEVEL.WARN)
 end
 
 local function fail(msg)
-  vim.notify('dir: ' .. msg, LEVEL.ERROR)
+  vim.notify('buffer: ' .. msg, LEVEL.ERROR)
 end
 
--- @param s 対象文字列
--- @return タグを含むなら true
-local function has_tag(s)
-  local TAGS = { "[Cmd]", "[Dialog]", "[Msg]", "[Pager]" }
-  if type(s) ~= "string" then
-    return false
-  end
-  for _, tag in ipairs(TAGS) do
-    -- 第4引数 true でプレーン検索なので [ ] を正規表現として扱わない
-    if string.find(s, tag, 1, true) then
-      return true
+-- [[一覧の状態]]
+-- 表示行番号 -> bufnr の表を持つ. 表示文字列の行頭数値を解析すると,
+-- 一覧の再描画で行がずれたときや名前に `:` を含むバッファで別バッファを掴む.
+local list = { buf = nil, entries = {} }
+
+--- 一覧を作り直す. entries は表示行番号 (1 始まり) -> bufnr.
+---@param list_buf integer 一覧バッファ
+---@return string[] lines
+local function render(list_buf)
+  local lines, entries = {}, {}
+  -- 一覧に出すのは listed なバッファだけ.
+  -- nvim_list_bufs() は unlisted も返すため, lua_ls のワークスペース診断が bufadd() する
+  -- 「診断を入れるためだけ」の loaded=0 listed=0 バッファが一覧を埋めていた.
+  -- (dir 形式の名前 (末尾 /) と [Cmd]/[Dialog]/[Msg]/[Pager] 系は従来どおり除外)
+  for _, info in ipairs(fn.getbufinfo({ buflisted = 1 })) do
+    local name = info.name
+    if not tag_match.has_tag(name) and name:sub(-1) ~= '/' then
+      if name == '' then
+        name = '[No Name]'
+      end
+      entries[#lines + 1] = info.bufnr
+      lines[#lines + 1] = ('%d: %s'):format(info.bufnr, fn.fnamemodify(name, ':.'))
     end
   end
-  return false
+  list.entries = entries
+  -- bufnr を明示する. 0 (カレント) 頼みにすると一覧以外から呼んだときに別バッファを壊す.
+  api.nvim_buf_set_lines(list_buf, 0, -1, false, lines)
+  return lines
 end
 
 -- [[一覧カーソル行の解釈]]
 
---- 操作対象の bufnr を返す. 使えないエントリなら理由を通知して nil.
+--- カーソル行が指す bufnr を返す. 使えないエントリなら理由を通知して nil.
 ---@param op string 通知文に載せるキー名
----@return integer|nil @バッファリストの行頭の数値を返す
+---@return integer|nil
 local function target(op)
-  local entry = api.nvim_get_current_line()
-  if not entry then
-    warn(('%s: カーソル行が読み取れません'):format(op))
+  if list.buf == nil or api.nvim_get_current_buf() ~= list.buf then
+    warn(('%s: 一覧ウィンドウでしか使えません'):format(op))
     return nil
   end
-  return tonumber(string.match(entry, "^(%d+):"))
+  local bufnr = list.entries[api.nvim_win_get_cursor(0)[1]]
+  if not bufnr then
+    warn(('%s: カーソル行は一覧のエントリではありません'):format(op))
+    return nil
+  end
+  -- 一覧を開いた後に別経路で消されることがある (他ウィンドウでの :bdelete など).
+  if not api.nvim_buf_is_valid(bufnr) then
+    warn(('%s: バッファ %d はもう存在しません'):format(op, bufnr))
+    return nil
+  end
+  return bufnr
 end
 
 -- [[ウィンドウ操作]]
@@ -89,9 +113,9 @@ local function open_in_win(bufnr, winid)
   api.nvim_win_set_buf(winid, bufnr)
 end
 
--- フローティングウィンドウを閉じる. bufhidden='wipe' なのでウィンドウから外れた時点で wipe される.
+-- 一覧バッファを閉じる. bufhidden='wipe' なのでウィンドウから外れた時点で wipe される.
 -- 以前の unload=true は :bunload 相当で wipe しないため, name のない loaded=0 の幽霊を残した.
-local function close_dir(bufnr)
+local function close_list(bufnr)
   if not api.nvim_buf_is_valid(bufnr) then
     return
   end
@@ -105,6 +129,7 @@ local function close_dir(bufnr)
   if api.nvim_buf_is_valid(bufnr) then
     pcall(api.nvim_buf_delete, bufnr, { force = false })
   end
+  list.buf = nil
 end
 
 -- 一覧を開く先のウィンドウ. 単一ウィンドウのとき winnr('#') は 0 で,
@@ -114,18 +139,19 @@ local function target_win()
   return id ~= 0 and id or api.nvim_get_current_win()
 end
 
--- 現在カーソル上のファイルを Previous_window に開き、dir バッファを閉じる
-local function open_and_close(close_bufnr)
-  local open_bufnr = target('zo')
+-- 現在カーソル上のバッファを Previous_window に開き、一覧バッファを閉じる
+---@param op string 通知文に載せるキー名
+local function open_in_prev_win(close_bufnr, op)
+  local open_bufnr = target(op)
   if not open_bufnr then
     return
   end
   open_in_win(open_bufnr, target_win())
-  close_dir(close_bufnr)
+  close_list(close_bufnr)
 end
 
 -- 選択したファイルを垂直/水平分割したウィンドウで開く
-local function split_open_and_close(close_bufnr, vertical)
+local function open_in_split_win(close_bufnr, vertical)
   local op = vertical and 'zv' or 'zs'
   -- 分割前に弾く. 分割後に abort すると空ウィンドウが残る.
   local open_bufnr = target(op)
@@ -137,7 +163,7 @@ local function split_open_and_close(close_bufnr, vertical)
   if not new_win_id then
     return
   end
-  close_dir(close_bufnr)
+  close_list(close_bufnr)
   api.nvim_win_set_buf(new_win_id, open_bufnr)
   api.nvim_set_current_win(new_win_id)
 end
@@ -148,51 +174,30 @@ local function open_entry(bufnr)
     warn('<CR>: カーソル行が読み取れないか、存在しないパスです')
     return
   end
-  open_and_close(bufnr)
+  open_in_prev_win(bufnr)
 end
 
 -- [[バッファ操作]]
 
--- 一覧に出すのは listed なバッファだけ.
--- nvim_list_bufs() は unlisted も返すため, lua_ls のワークスペース診断が bufadd() する
--- 「診断を入れるためだけ」の loaded=0 listed=0 バッファが一覧を埋めていた.
--- (dir バッファと [Cmd]/[Dialog]/[Msg]/[Pager] 系は従来どおり除外)
-local function get_buffer_list()
-  local buf_list = {}
-
-  for _, info in ipairs(fn.getbufinfo({ buflisted = 1 })) do
-    local buf_name = info.name
-    if not has_tag(buf_name) and
-        buf_name:sub(-1) ~= '/'
-    then
-      if buf_name == '' then
-        buf_name = '[No Name]'
-      end
-      table.insert(
-        buf_list,
-        info.bufnr .. ': ' .. fn.fnamemodify(buf_name, ':.')
-      )
-    end
-  end
-  return buf_list
-end
-
-local function delete_buffer()
+--- カーソル行のバッファを削除し, 一覧を作り直す.
+local function delete_buffer(list_buf)
   local bufnr = target('bd')
   if not bufnr then
     return false
   end
-  api.nvim_buf_delete(bufnr, { force = false })
-  local buf_list = get_buffer_list()
-  if buf_list ~= nil then
-    vim.api.nvim_buf_set_lines(
-      0,
-      0,
-      -1,
-      false,
-      buf_list
-    )
+  -- 変更済みのバッファは force = false で E89 が core 側から素に出る (pcall でも抑えられない).
+  -- 先に確認して、保存/強制削除の選択肢が分かる警告にする。
+  if vim.bo[bufnr].modified then
+    warn(('bd: %d は未保存の変更があります（先に保存するか、:bdelete! %d で強制削除）'):format(bufnr, bufnr))
+    return false
   end
+  local ok, err = pcall(api.nvim_buf_delete, bufnr, { force = false })
+  if not ok then
+    fail(('bd: %s'):format(err))
+    return false
+  end
+  render(list_buf)
+  return true
 end
 
 -- [[キーマップ]]
@@ -207,42 +212,42 @@ local KEYMAPS = {
     lhs = 'q',
     desc = '閉じる（一覧ウィンドウを閉じてバッファを wipe）',
     rhs = function(b)
-      return function() close_dir(b) end
+      return function() close_list(b) end
     end,
   },
   {
     lhs = 'zo',
     desc = '開いて一覧を閉じる',
     rhs = function(b)
-      return function() open_and_close(b) end
+      return function() open_in_prev_win(b, 'zo') end
     end,
   },
   {
     lhs = 'zv',
     desc = '垂直分割で開いて一覧を閉じる',
     rhs = function(b)
-      return function() split_open_and_close(b, true) end
+      return function() open_in_split_win(b, true) end
     end,
   },
   {
     lhs = 'zs',
     desc = '水平分割で開いて一覧を閉じる',
     rhs = function(b)
-      return function() split_open_and_close(b, false) end
+      return function() open_in_split_win(b, false) end
     end,
   },
   {
     lhs = '<CR>',
     desc = 'ファイルを開いて一覧を閉じる',
     rhs = function(b)
-      return function() open_entry(b) end
+      return function() open_in_prev_win(b, '<CR>') end
     end,
   },
   {
     lhs = 'bd',
     desc = 'バッファを削除する',
-    rhs = function()
-      return function() delete_buffer() end
+    rhs = function(b)
+      return function() delete_buffer(b) end
     end,
   },
   {
@@ -267,10 +272,10 @@ end
 local function setup_keymaps(bufnr)
   for _, k in ipairs(KEYMAPS) do
     -- rhs が関数のとき Neovim は lhs を引数に呼ぶので、bufnr を渡すための
-    -- クロージャを rhs() が返す形にしている（KEYMAPS の q は close_dir そのもの不可）.
+    -- クロージャを rhs() が返す形にしている（KEYMAPS の q は close_list そのもの不可）.
     map.set('n', k.lhs, k.rhs(bufnr), {
       buf = bufnr,
-      desc = 'dir: ' .. k.desc,
+      desc = 'buffer: ' .. k.desc,
       remap = k.remap == true,
       silent = k.silent == true,
     })
@@ -279,22 +284,13 @@ end
 
 map.set('n', '<leader>b', function()
   local win_id, list_buf = float_win.Create_floating_Window({ footer = "'?' open keymap in cmdline." })
-  if win_id ~= false then
-    -- 一覧は毎回作り直すので残さない運用. 閉じた時点で wipe する.
-    vim.bo[list_buf].bufhidden = 'wipe'
-    local buf_list = get_buffer_list()
-    if buf_list ~= nil then
-      local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-      vim.api.nvim_buf_set_text(
-        0,
-        row - 1,
-        col,
-        row - 1,
-        col,
-        buf_list
-      )
-    end
-    setup_keymaps(list_buf)
+  if win_id == false then
+    return
   end
+  -- 一覧は毎回作り直すので残さない運用. 閉じた時点で wipe する.
+  vim.bo[list_buf].bufhidden = 'wipe'
+  list.buf = list_buf
+  render(list_buf)
+  setup_keymaps(list_buf)
 end)
 

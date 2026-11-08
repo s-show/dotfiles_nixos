@@ -99,7 +99,8 @@ check('listing rendered', #api.nvim_buf_get_lines(dirbuf, 0, -1, false) == 7,
 local dash = fn.maparg('-', 'n', false, true)
 check('- is buffer-local <Plug>(nvim-dir-up)', dash.rhs == '<Plug>(nvim-dir-up)' and dash.buffer == dirbuf,
   vim.inspect(dash))
-check('bufhidden = hide', vim.bo[dirbuf].bufhidden == 'hide', vim.bo[dirbuf].bufhidden)
+-- Method A: 一覧/dir バッファは閉じた時点で wipe する運用 (unload は幽霊を残す)
+check('bufhidden = wipe', vim.bo[dirbuf].bufhidden == 'wipe', vim.bo[dirbuf].bufhidden)
 check('o overrides builtin <Plug>(nvim-dir-split)', (fn.maparg('o', 'n', false, true).desc or ''):find('新規作成') ~= nil,
   vim.inspect(fn.maparg('o', 'n', false, true)))
 
@@ -228,13 +229,14 @@ for _, w in ipairs(api.nvim_list_wins()) do
 end
 check('no window shows the dir buffer after zv', dir_wins == 0,
   ('dir_wins=%d wins=%d'):format(dir_wins, #api.nvim_list_wins()))
-check('dir buffer unlisted after close', vim.bo[dirbuf].buflisted == false, tostring(vim.bo[dirbuf].buflisted))
+check('dir buffer wiped after close', not api.nvim_buf_is_valid(dirbuf),
+  tostring(api.nvim_buf_is_valid(dirbuf)))
 
 dirbuf = open_listing(root)
 goto_entry('plain.txt')
 feed('zo')
 check('zo opens file and closes listing', fn.bufname(api.nvim_win_get_buf(api.nvim_get_current_win())):find('plain.txt') ~= nil
-  and vim.bo[dirbuf].buflisted == false, fn.bufname(api.nvim_win_get_buf(api.nvim_get_current_win())))
+  and not api.nvim_buf_is_valid(dirbuf), fn.bufname(api.nvim_win_get_buf(api.nvim_get_current_win())))
 
 -- 単一ウィンドウでも zv が「一覧を閉じてファイルを出す」ことを保つ (winnr('#') == 0 のフォールバック)
 for _, w in ipairs(api.nvim_list_wins()) do
@@ -262,8 +264,8 @@ check('zv with single window opens file and drops listing',
 api.nvim_command('vsplit ' .. root .. '/plain.txt')
 dirbuf = open_listing(root)
 feed('q')
-check('q closes listing window', api.nvim_get_current_buf() ~= dirbuf and vim.bo[dirbuf].buflisted == false,
-  ('cur=%s dirbuf=%s listed=%s'):format(api.nvim_get_current_buf(), dirbuf, tostring(vim.bo[dirbuf].buflisted)))
+check('q closes listing window', api.nvim_get_current_buf() ~= dirbuf and not api.nvim_buf_is_valid(dirbuf),
+  ('cur=%s dirbuf=%s valid=%s'):format(api.nvim_get_current_buf(), dirbuf, tostring(api.nvim_buf_is_valid(dirbuf))))
 
 -- 後始末 (cwd が消えないよう tmp に退避してから削除)
 api.nvim_set_current_dir(vim.uv.os_tmpdir() or '/tmp')
