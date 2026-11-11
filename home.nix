@@ -123,6 +123,7 @@ in
       # tmuxPluginsToRun 経由で読み込む。F12 ワークアラウンド用のラッパーのみ PATH に置く
       show-scratch-popup
       herdr
+      herdr-core
 
       # Programming languages and runtimes
       lua51Packages.luarocks-nix

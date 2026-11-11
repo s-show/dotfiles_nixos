@@ -88,6 +88,9 @@ in
       "docker"
     ];
     shell = pkgs.zsh;
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDgYqMPdq2cMlRxosY1R8af5rU4sQoU5Gcs0Oj5mRN5u"
+    ];
   };
 
   programs = {
@@ -108,6 +111,16 @@ in
     };
     ssh = {
       startAgent = true;
+    };
+  };
+  
+  services.openssh = {
+    enable =  true;
+    ports = [ 22 ];
+    settings = {
+      UseDns = true;
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
     };
   };
 
