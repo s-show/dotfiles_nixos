@@ -287,6 +287,9 @@ map.set('n', '<leader>b', function()
   if win_id == false then
     return
   end
+  -- Undo を記録しないようにする
+  -- この設定無しだと `u` を押したときに表示内容が消えてしまう
+  vim.bo.undolevels = -1
   -- 一覧は毎回作り直すので残さない運用. 閉じた時点で wipe する.
   vim.bo[list_buf].bufhidden = 'wipe'
   list.buf = list_buf

@@ -112,6 +112,9 @@ map.set('n', '<leader>r', function()
   }
   local win_id, list_buf = float_win.Create_floating_Window({ footer = "'?' open keymap in cmdline." })
   if win_id ~= false then
+    -- Undo を記録しないようにする
+    -- この設定無しだと `u` を押したときに表示内容が消えてしまう
+    vim.bo.undolevels = -1
     -- 一覧は毎回作り直すので残さない運用. 閉じた時点で wipe する.
     vim.bo[list_buf].bufhidden = 'wipe'
     local reg_list = {}

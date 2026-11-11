@@ -262,9 +262,11 @@ end
 map.set('n', '<leader>f', function()
   local win_id, list_buf = float_win.Create_floating_Window({ footer = "'?' open keymap in cmdline." })
   if win_id ~= false then
+    -- Undo を記録しないようにする
+    -- この設定無しだと `u` を押したときに表示内容が消えてしまう
+    vim.bo.undolevels = -1
     -- 一覧は毎回作り直すので残さない運用. 閉じた時点で wipe する.
     vim.bo[list_buf].bufhidden = 'wipe'
-    vim.print(vim.fn.winbufnr(win_id))
     local file_list = fd.get_files('.')
     if file_list ~= nil then
       local row, col = unpack(vim.api.nvim_win_get_cursor(0))

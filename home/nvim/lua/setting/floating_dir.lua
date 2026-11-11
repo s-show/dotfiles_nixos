@@ -535,6 +535,9 @@ end
 map.set('n', '-', function()
   local win_id, _ = float_win.Create_floating_Window({ footer = "'?' open keymap in cmdline." })
   if win_id ~= false then
+    -- Undo を記録しないようにする
+    -- この設定無しだと `u` を押したときに表示内容が消えてしまう
+    vim.bo.undolevels = -1
     vim.cmd("edit ./")
   end
 end)
