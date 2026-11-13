@@ -34,6 +34,8 @@ vim.keymap.set({ 'n', 'v' }, '{', '<Cmd>keepjumps normal! {<CR>')
 --=======================================================================================
 -- <leader>ww で保存
 vim.keymap.set('n', '<leader>ww', "<Cmd>update<CR>")
+-- <leader>o でファイル履歴を開く
+vim.keymap.set('n', '<leader>o', '<Cmd>browse oldfiles<CR>', { desc = 'open oldfiles' })
 
 --=======================================================================================
 -- ウィンドウ操作系

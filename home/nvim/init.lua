@@ -61,6 +61,7 @@ require('setting.floating_dir')
 require('setting.floating_fd')
 require('setting.floating_register')
 require('setting.floating_buffer')
+require('setting.floating_help')
 vim.cmd('source ~/.config/nvim/lua/setting/helpfile_formatter.vim')
 vim.cmd('source ~/.config/nvim/lua/setting/AbbrevCmd.vim')
 
