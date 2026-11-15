@@ -66,27 +66,6 @@ if ok then
 
   vim.opt.cmdheight = 0
 
-  -- local extui_colorscheme = "dayfox"
-  -- local set_ui2_colorscheme = 0
-
-  -- extuiのカラースキームを自動設定
-  -- local augroup = vim.api.nvim_create_augroup("extui-cmdline", {})
-  -- vim.api.nvim_create_autocmd("CmdlineEnter", {
-  --   group = augroup,
-  --   callback = function()
-  --     if set_ui2_colorscheme ~= 0 then
-  --       if not require("vim._core.ui2").cfg.enable then
-  --         return
-  --       end
-  --       local extuiwins = extui.wins
-  --       for _, w in pairs(extuiwins) do
-  --         require("styler").set_theme(w, { colorscheme = extui_colorscheme })
-  --       end
-  --       set_ui2_colorscheme = 1
-  --     end
-  --   end,
-  -- })
-
   local function hide_msgbox()
     -- 表示中のウィンドウ一覧を取得
     local wins = vim.api.nvim_tabpage_list_wins(vim.api.nvim_get_current_tabpage())
