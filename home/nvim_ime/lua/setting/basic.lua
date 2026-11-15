@@ -43,15 +43,11 @@ vim.opt.whichwrap = ""
 -- コマンドラインの実行結果を新しいバッファに追記するコマンドを作成
 -- https://www.reddit.com/r/neovim/comments/zhweuc/whats_a_fast_way_to_load_the_output_of_a_command/ を参考に作成
 vim.api.nvim_create_user_command('Redir', function(ctx)
-  local pcall_result, function_return = pcall(vim.fn.execute, ctx.args)
+  local _, function_return = pcall(vim.fn.execute, ctx.args)
   vim.cmd('new')
   vim.api.nvim_buf_set_lines(0, 0, -1, false, vim.split(function_return, '\n', { plain = true }))
   vim.opt_local.modified = false
-end,
-{
-  nargs = '+',
-  complete = 'command',
-})
+end, { nargs = '+', complete = 'command' })
 
 -- ヤンクした箇所をハイライトする
 vim.api.nvim_create_autocmd("TextYankPost", {
@@ -61,10 +57,11 @@ vim.api.nvim_create_autocmd("TextYankPost", {
       vim.hl.hl_op({ timeout = 300 })
     end
   end,
+  desc = 'Highlight yank strings',
 })
 
 -- <ctrl-c> で 終了させる
-vim.keymap.set({ 'n', 'i' }, '<C-c>', '<Cmd>wq<CR>')
+vim.keymap.set({'n', 'i'}, '<C-c>', '<Cmd>wq<CR>')
 
 -- 保存せずに終了しようとしたらダイアログを表示する
 vim.opt.confirm = true

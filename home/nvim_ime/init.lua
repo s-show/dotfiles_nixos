@@ -1,8 +1,10 @@
 -- 分割した設定ファイルを読み込む
 -- プラグインと設定ファイルの読み込み順を間違えるとエラーになるので、
 -- 読み込み順は適宜調整している。
-require('setting/keymapping')
+require('setting.keymapping')
 require('setting.user_interface')
+require('setting.basic')
+require('setting.completion')
 
 -- Bootstrap lazy.nvim
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
@@ -34,11 +36,7 @@ require("lazy").setup({
 
 -- 分割した設定ファイルを読み込む
 require('setting.colorscheme')
-require('setting.basic')
 require('setting.lexima')
-require('setting.pum')
-require('setting.ddc')
-require('setting.skkeleton')
 require('setting.clipboard')
 
 vim.api.nvim_create_autocmd("BufWinEnter", {

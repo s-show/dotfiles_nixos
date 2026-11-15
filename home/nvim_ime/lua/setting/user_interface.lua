@@ -37,5 +37,5 @@ vim.opt.expandtab = true
 vim.opt.tabstop = 2
 -- 行頭でのTab文字の表示幅
 vim.opt.shiftwidth = 2
-
-vim.opt.pumheight = 15 -- 補完候補の表示数の上限
+-- 補完候補の表示数の上限
+vim.opt.pumheight = 15
