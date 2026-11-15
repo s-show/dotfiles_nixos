@@ -32,6 +32,7 @@ local servers = {
   { name = 'ruby_lsp', bin = 'ruby-lsp' },
   { name = 'ts_ls', bin = 'typescript-language-server' },
   { name = 'vimls', bin = 'vim-language-server' },
+  { name = 'gopls', bin = 'gopls' },
 }
 
 for _, server in ipairs(servers) do

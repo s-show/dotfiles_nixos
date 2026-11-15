@@ -143,10 +143,11 @@ in
       typescript-language-server
       vim-language-server
       vscode-langservers-extracted # vscode-html/css/json/yaml-language-server
+      gopls
+      pylyzer
       # formatters
       kdlfmt # home/nvim/after/ftplugin/kdl.lua の formatprg
       nixfmt # nixd の settings.nixd.formatting.command
-      gopls
 
       # tree-sitter
       tree-sitter
