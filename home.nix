@@ -170,7 +170,6 @@ in
       # AI coding tools
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
-      inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.gemini-cli
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
       # inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode
       inputs.rtk-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.rtk
