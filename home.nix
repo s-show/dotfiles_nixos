@@ -135,6 +135,7 @@ in
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
+      inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli
       # inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode
       inputs.rtk-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.rtk
 
@@ -179,7 +180,7 @@ in
     ".local/bin/claude_wrapper".source = mkDotfileSymlink "home/scripts/claude_wrapper.sh";
     ".local/bin/codex_wrapper".source = mkDotfileSymlink "home/scripts/codex_wrapper.sh";
     ".local/bin/pi_wrapper".source = mkDotfileSymlink "home/scripts/pi_wrapper.sh";
-    ".local/bin/tmux_pane_resize".source = mkDotfileSymlink "home/scripts/tmux_pane_resize.sh";
+    ".local/bin/agy_wrapper".source = mkDotfileSymlink "home/scripts/agy_wrapper.sh";
     ".local/bin/get_winclipboard_image".source =
       mkDotfileSymlink "home/scripts/get_winclipboard_image.sh";
     ".local/bin/agent_state_daemon".source = mkDotfileSymlink "home/scripts/agent_state_daemon.js";
@@ -206,7 +207,7 @@ in
         "${homeDirectory}/.dotfiles/home/scripts/claude_wrapper.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/codex_wrapper.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/pi_wrapper.sh" \
-        "${homeDirectory}/.dotfiles/home/scripts/tmux_pane_resize.sh" \
+        "${homeDirectory}/.dotfiles/home/scripts/agy_wrapper.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/get_winclipboard_image.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/agent_state_daemon.js" \
         "${homeDirectory}/.dotfiles/home/scripts/agent_picker.sh" \
