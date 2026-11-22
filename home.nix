@@ -32,34 +32,6 @@ let
   # wsl-notify-send パッケージをインポート
   wsl-notify-send = import ./home/packages/wsl-notify-send.nix { inherit pkgs lib; };
 
-  # tmux-toggle-scratch をインポート（nixpkgs 未収載のため自前でパッケージ化）
-  tmux-toggle-scratch = import ./home/packages/tmux-toggle-scratch.nix { inherit pkgs lib; };
-
-  # tmux-toggle-scratch の F12 ワークアラウンド用ラッパー
-  # show-scratch-popup.bash は $BASH_SOURCE から自分の位置を求めて helper.bash を
-  # source するため、シンボリックリンク経由では読み込みに失敗する。
-  # 絶対パスで exec するラッパーを PATH に置いて tmux.conf から名前で呼ぶ
-  # （ストアパスを tmux.conf に書かずに済ませるため）
-  show-scratch-popup = pkgs.writeShellScriptBin "show_scratch_popup" ''
-    exec "${tmux-toggle-scratch}/share/tmux-plugins/tmux-toggle-scratch/scripts/show-scratch-popup.bash" "$@"
-  '';
-
-  # tmux プラグインの読み込みリスト
-  # ストアパスを tmux.conf に直接書くと nixpkgs 更新に追従できず、
-  # GC で参照先が消えると読み込みに失敗するため、
-  # 読み込み行だけを Nix で生成して tmux.conf から source-file する
-
-  # エントリポイントが実行可能なシェルスクリプトのプラグイン（TPM 標準の形式）
-  tmuxPluginsToRun =
-    (with pkgs.tmuxPlugins; [
-      tmux-nova
-      continuum
-      resurrect
-      tmux-which-key
-      tmux-fzf
-    ])
-    ++ [ tmux-toggle-scratch ];
-
   # User configuration constants
   username = "s-show";
   homeDirectory = "/home/${username}";
@@ -113,15 +85,6 @@ in
       nb
       superfile
       sheldon
-      tmux
-      tmuxPlugins.continuum
-      tmuxPlugins.resurrect
-      tmuxPlugins.tmux-which-key
-      tmuxPlugins.tmux-fzf
-      tmuxPlugins.tmux-nova
-      # tmux-toggle-scratch は nixpkgs 未収載のため home/packages/ で定義し、
-      # tmuxPluginsToRun 経由で読み込む。F12 ワークアラウンド用のラッパーのみ PATH に置く
-      show-scratch-popup
       herdr
       herdr-core
 
@@ -194,19 +157,6 @@ in
     ".config/starship.toml".source = mkDotfileSymlink "home/starship.toml";
     ".config/superfile".source = mkDotfileSymlink "home/superfile";
     ".config/herdr/config.toml".source = mkDotfileSymlink "home/herdr/config.toml";
-    ".config/tmux/tmux.conf".source = mkDotfileSymlink "home/tmux/tmux.conf";
-    # tmux.conf から source-file される。ストアパスは Nix が解決するため
-    # プラグイン更新に自動追従し、この世代が GC ルートになるので消えない
-    ".config/tmux/plugins.conf".text = ''
-      # このファイルは home.nix が生成しています。直接編集しないでください。
-      # 読み込むプラグインの追加・削除は home.nix の
-      # tmuxPluginsToRun / tmuxPluginsToSource で行います。
-      # プラグインの設定 (set -g @...) は tmux.conf 側に書きます。
-    ''
-    + lib.concatMapStrings (p: ''
-      # ${p.name}
-      run-shell "${p.rtp}"
-    '') tmuxPluginsToRun;
     ".config/opencode/plugins".source = mkDotfileSymlink "home/opencode/plugins";
     # Neovim
     ".config/nvim".source = mkDotfileSymlink "home/nvim";
@@ -234,10 +184,6 @@ in
       mkDotfileSymlink "home/scripts/get_winclipboard_image.sh";
     ".local/bin/agent_state_daemon".source = mkDotfileSymlink "home/scripts/agent_state_daemon.js";
     ".local/bin/agent_picker".source = mkDotfileSymlink "home/scripts/agent_picker.sh";
-    ".config/tmux/plugins/tmux-which-key/config.yaml".source =
-      mkDotfileSymlink "home/tmux/tmux-which-key/config.yaml";
-    ".local/share/tmux/plugins/tmux-which-key/init.tmux".source =
-      mkDotfileSymlink "home/tmux/tmux-which-key/init.tmux";
   };
 
   # Home activation scripts
@@ -264,7 +210,6 @@ in
         "${homeDirectory}/.dotfiles/home/scripts/get_winclipboard_image.sh" \
         "${homeDirectory}/.dotfiles/home/scripts/agent_state_daemon.js" \
         "${homeDirectory}/.dotfiles/home/scripts/agent_picker.sh" \
-        "${homeDirectory}/.dotfiles/home/tmux/tmux-which-key/init.tmux"
     '';
   };
 
