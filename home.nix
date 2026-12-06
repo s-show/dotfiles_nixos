@@ -80,6 +80,7 @@ in
       betterleaks
       git-filter-repo
       just
+      lazygit
       statix
       deadnix
 
