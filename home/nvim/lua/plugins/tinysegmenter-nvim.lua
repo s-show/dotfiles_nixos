@@ -1,3 +1,3 @@
 return {
-  "sirasagi62/tinysegmenter.nvim",
+  'sirasagi62/tinysegmenter.nvim',
 }

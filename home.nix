@@ -154,9 +154,6 @@ in
     ];
   };
 
-  # Enable Home Manager
-  programs.home-manager.enable = true;
-
   # Dotfiles management
   home.file = {
     # App
@@ -219,13 +216,6 @@ in
     '';
   };
 
-  # ssh setting
-  programs.ssh.matchBlocks = {
-    "github.com" = {
-      addKeysToAgent = "yes";
-    };
-  };
-
   # Nix が管理するパスを環境変数として渡す
   home.sessionVariables = {
     WSL_NOTIFY_SEND = "${wsl-notify-send}/bin/wsl-notify-send.exe";
@@ -241,26 +231,36 @@ in
     ./home/zoxide/zoxide.nix
   ];
 
-  programs.agent-skills = {
-    enable = true;
-    sources = {
-      local = {
-        path = inputs.self + "/home/agent-skills";
-      };
-      security = {
-        input = "claude-security-skills";
-        subdir = "skills";
+  programs = {
+    # Enable Home Manager
+    home-manager.enable = true;
+    # ssh setting
+    ssh.matchBlocks = {
+      "github.com" = {
+        addKeysToAgent = "yes";
       };
     };
-    skills.enableAll = true;
-    targets = {
-      claude = {
-        dest = "${homeDirectory}/.claude/skills";
-        structure = "symlink-tree";
+    agent-skills = {
+      enable = true;
+      sources = {
+        local = {
+          path = inputs.self + "/home/agent-skills";
+        };
+        security = {
+          input = "claude-security-skills";
+          subdir = "skills";
+        };
       };
-      codex = {
-        dest = "${homeDirectory}/.codex/skills";
-        structure = "copy-tree";
+      skills.enableAll = true;
+      targets = {
+        claude = {
+          dest = "${homeDirectory}/.claude/skills";
+          structure = "symlink-tree";
+        };
+        codex = {
+          dest = "${homeDirectory}/.codex/skills";
+          structure = "copy-tree";
+        };
       };
     };
   };

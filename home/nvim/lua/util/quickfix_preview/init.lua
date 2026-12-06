@@ -36,7 +36,7 @@ end
 local function fd_to_quickfix(query)
   local file_list = search.get_files(query, { debug_mode = debug_mode })
   if not file_list or #file_list == 0 then
-    vim.notify("検索結果が見つかりませんでした: " .. (query or ""), vim.log.levels.WARN)
+    vim.notify('検索結果が見つかりませんでした: ' .. (query or ''), vim.log.levels.WARN)
     return
   end
   qf.populate_files(file_list)
@@ -51,19 +51,19 @@ end
 local function fuzzy_find_to_quickfix(query)
   local file_list = search.get_files(nil, { debug_mode = debug_mode })
   if not file_list or #file_list == 0 then
-    vim.notify("ファイルリストが取得できませんでした", vim.log.levels.WARN)
+    vim.notify('ファイルリストが取得できませんでした', vim.log.levels.WARN)
     return
   end
 
   local match_list = fuzzy_rank.rank(query, file_list)
   if not match_list or #match_list == 0 then
-    vim.notify("検索結果が見つかりませんでした: " .. query, vim.log.levels.WARN)
+    vim.notify('検索結果が見つかりませんでした: ' .. query, vim.log.levels.WARN)
     return
   end
 
   qf.populate_files(match_list)
   state.set_source('find')
-  vim.notify(#match_list .. " 件の検索結果が見つかりました", vim.log.levels.INFO)
+  vim.notify(#match_list .. ' 件の検索結果が見つかりました', vim.log.levels.INFO)
   state.set_display_preview(true)
   preview.show({ debug_mode = debug_mode })
 end
@@ -100,7 +100,7 @@ function M.setup(opts)
     pattern = '*',
     callback = function()
       state.win_id = vim.api.nvim_get_current_win()
-    end
+    end,
   })
 
   -- Quickfixウィンドウでカーソルが動いたときにプレビューを更新
@@ -111,7 +111,7 @@ function M.setup(opts)
       if vim.bo.buftype == 'quickfix' and state.get().display_preview then
         preview.show({ debug_mode = debug_mode })
       end
-    end
+    end,
   })
 
   -- Quickfixウィンドウを離れたときにプレビューを閉じる
@@ -123,7 +123,7 @@ function M.setup(opts)
         state.set_display_preview(false)
         preview.close()
       end
-    end
+    end,
   })
 
   -- quickfixウィンドウが閉じられた時の処理
@@ -144,10 +144,10 @@ function M.setup(opts)
           state.set_source('grep')
           pcall(vim.keymap.del, 'n', 'q', { buffer = true })
           state.set_display_preview(false)
-          state.win_id = nil  -- 古いウィンドウIDをクリア
+          state.win_id = nil -- 古いウィンドウIDをクリア
         end
       end
-    end
+    end,
   })
 
   -- Quickfixウィンドウ内でのキーマッピング
@@ -159,7 +159,7 @@ function M.setup(opts)
       vim.keymap.set('n', 'p', ':QuickfixPreviewToggle<CR>', {
         buffer = true,
         silent = true,
-        desc = 'Toggle preview window'
+        desc = 'Toggle preview window',
       })
       vim.keymap.set('n', 'q', function()
         focus_previous_window()
@@ -167,7 +167,7 @@ function M.setup(opts)
       end, {
         buffer = true,
         silent = true,
-        desc = 'Close quickfix window'
+        desc = 'Close quickfix window',
       })
       -- `o` でアイテムを開くと同時に quickfix を閉じる
       vim.keymap.set('n', 'o', function()
@@ -176,7 +176,7 @@ function M.setup(opts)
       end, {
         buffer = true,
         silent = true,
-        desc = 'Open quickfix item and close quickfix window.'
+        desc = 'Open quickfix item and close quickfix window.',
       })
       -- `<Enter>` でアイテムを開くと同時に quickfix を閉じる
       vim.keymap.set('n', '<Enter>', function()
@@ -185,7 +185,7 @@ function M.setup(opts)
       end, {
         buffer = true,
         silent = true,
-        desc = 'Open quickfix item and close quickfix window.'
+        desc = 'Open quickfix item and close quickfix window.',
       })
       -- `v` で垂直分割（左端）に開くと同時にquickfixを閉じる
       vim.keymap.set('n', 'v', function()
@@ -193,7 +193,7 @@ function M.setup(opts)
       end, {
         buffer = true,
         silent = true,
-        desc = 'Open quickfix item in vertical split (top left) and close quickfix window.'
+        desc = 'Open quickfix item in vertical split (top left) and close quickfix window.',
       })
       -- `s` で水平分割（左上のウィンドウの下半分）に開くと同時にquickfixを閉じる
       vim.keymap.set('n', 's', function()
@@ -201,7 +201,7 @@ function M.setup(opts)
       end, {
         buffer = true,
         silent = true,
-        desc = 'Open quickfix item in horizontal split (top left bottom half) and close quickfix window.'
+        desc = 'Open quickfix item in horizontal split (top left bottom half) and close quickfix window.',
       })
       -- <Ctrl-v> で垂直分割（左端）に開く
       vim.keymap.set('n', '<C-v>', function()
@@ -209,7 +209,7 @@ function M.setup(opts)
       end, {
         buffer = true,
         silent = true,
-        desc = 'Open quickfix item in vertical split (top left)'
+        desc = 'Open quickfix item in vertical split (top left)',
       })
       -- <Ctrl-s> で水平分割（左上のウィンドウの下半分）に開く
       vim.keymap.set('n', '<C-s>', function()
@@ -217,9 +217,9 @@ function M.setup(opts)
       end, {
         buffer = true,
         silent = true,
-        desc = 'Open quickfix item in horizontal split (top left bottom half)'
+        desc = 'Open quickfix item in horizontal split (top left bottom half)',
       })
-    end
+    end,
   })
 
   -- 検索パターンを入力した直後にクイックフィックスを自動で閉じる
@@ -242,7 +242,7 @@ function M.setup(opts)
     callback = function()
       local qflist = vim.fn.getqflist()
       if #qflist > 0 then
-        vim.cmd('copen')  -- 結果が1件以上ならウィンドウを開く
+        vim.cmd('copen') -- 結果が1件以上ならウィンドウを開く
       else
         vim.cmd('cclose') -- 結果が0件なら確実に閉じておく
       end
@@ -263,7 +263,7 @@ function M.setup(opts)
     fd_to_quickfix(query)
   end, {
     nargs = '+',
-    desc = 'Find files and show in quickfix'
+    desc = 'Find files and show in quickfix',
   })
 
   -- Fuzzy find の結果をQuickfixに表示するコマンド
@@ -271,13 +271,13 @@ function M.setup(opts)
     local pattern = table.concat(args.fargs, ' ')
     state.win_id = vim.api.nvim_get_current_win()
     if pattern == '' then
-      vim.notify("検索パターンを指定してください", vim.log.levels.WARN)
+      vim.notify('検索パターンを指定してください', vim.log.levels.WARN)
       return
     end
     fuzzy_find_to_quickfix(pattern)
   end, {
     nargs = '+',
-    desc = 'Fuzzy find files and show in quickfix'
+    desc = 'Fuzzy find files and show in quickfix',
   })
 
   -- Grep 用ラッパーコマンド（silent かつ quickfix にフォーカス）
@@ -298,7 +298,7 @@ function M.setup(opts)
     state.win_id = vim.api.nvim_get_current_win()
     buffers_to_quickfix()
   end, {
-    desc = 'List buffers in quickfix'
+    desc = 'List buffers in quickfix',
   })
 
   -- ファイル履歴をQuickfixに表示するコマンド
@@ -306,12 +306,12 @@ function M.setup(opts)
     state.win_id = vim.api.nvim_get_current_win()
     oldfiles_to_quickfix()
   end, {
-    desc = 'List oldfiles in quickfix'
+    desc = 'List oldfiles in quickfix',
   })
 
   -- キーマッピング
-  vim.keymap.set('n', '<leader>qf',  ':Findqf ', { desc = 'Find file and show in quickfix' })
-  vim.keymap.set('n', '<leader>qz',  ':Fzfqf ', { desc = 'Fuzzy find files and show in quickfix' })
+  vim.keymap.set('n', '<leader>qf', ':Findqf ', { desc = 'Find file and show in quickfix' })
+  vim.keymap.set('n', '<leader>qz', ':Fzfqf ', { desc = 'Fuzzy find files and show in quickfix' })
   vim.keymap.set('n', '<leader>qr', ':Grep ', { desc = 'grep wrapper and show in quickfix' })
   vim.keymap.set('n', '<leader>qo', ':Oldfileqf<CR>', { desc = 'oldfiles -> quickfix' })
   vim.keymap.set('n', '<leader>qb', ':Bufqf<CR>', { desc = 'Buffers -> quickfix' })

@@ -72,16 +72,17 @@ local buf = win and api.nvim_win_get_buf(win)
 mapping('n').callback()
 wait(300)
 check('2 回目の toggle で terminal window が隠れる', term_win() == nil)
-check('隠している間も terminal buffer はロードされたまま',
-  buf ~= nil and api.nvim_buf_is_loaded(buf))
+check('隠している間も terminal buffer はロードされたまま', buf ~= nil and api.nvim_buf_is_loaded(buf))
 
 -- [4] 戻る: 同じ buffer
 mapping('n').callback()
 wait(300)
 local win2 = term_win()
-check('3 回目の toggle で同じ buffer に戻る',
+check(
+  '3 回目の toggle で同じ buffer に戻る',
   win2 ~= nil and buf ~= nil and api.nvim_win_get_buf(win2) == buf,
-  win2 and api.nvim_win_get_buf(win2))
+  win2 and api.nvim_win_get_buf(win2)
+)
 
 -- [5] terminal モード側のマッピングでも隠せる
 mapping('t').callback()

@@ -11,5 +11,5 @@ local quickfix_preview = require('util.quickfix_preview')
 
 -- セットアップを実行
 quickfix_preview.setup({
-  debug_mode = false
+  debug_mode = false,
 })

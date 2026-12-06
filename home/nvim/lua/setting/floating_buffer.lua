@@ -103,8 +103,10 @@ local function split(winid, vertical)
       return win
     end
   end
-  vim.notify('[split] 新しいウィンドウが作られませんでした (switchbuf 等で既存ウィンドウに移動した可能性)',
-    LEVEL.DEBUG)
+  vim.notify(
+    '[split] 新しいウィンドウが作られませんでした (switchbuf 等で既存ウィンドウに移動した可能性)',
+    LEVEL.DEBUG
+  )
   return nil
 end
 
@@ -168,17 +170,7 @@ local function open_in_split_win(close_bufnr, vertical)
   api.nvim_set_current_win(new_win_id)
 end
 
-local function open_entry(bufnr)
-  local entry = target('zo')
-  if not entry then
-    warn('<CR>: カーソル行が読み取れないか、存在しないパスです')
-    return
-  end
-  open_in_prev_win(bufnr)
-end
-
 -- [[バッファ操作]]
-
 --- カーソル行のバッファを削除し, 一覧を作り直す.
 local function delete_buffer(list_buf)
   local bufnr = target('bd')
@@ -188,7 +180,12 @@ local function delete_buffer(list_buf)
   -- 変更済みのバッファは force = false で E89 が core 側から素に出る (pcall でも抑えられない).
   -- 先に確認して、保存/強制削除の選択肢が分かる警告にする。
   if vim.bo[bufnr].modified then
-    warn(('bd: %d は未保存の変更があります（先に保存するか、:bdelete! %d で強制削除）'):format(bufnr, bufnr))
+    warn(
+      ('bd: %d は未保存の変更があります（先に保存するか、:bdelete! %d で強制削除）'):format(
+        bufnr,
+        bufnr
+      )
+    )
     return false
   end
   local ok, err = pcall(api.nvim_buf_delete, bufnr, { force = false })
@@ -265,7 +262,7 @@ keymap_help = function()
   for _, k in ipairs(KEYMAPS) do
     lines[#lines + 1] = ('%s: %s'):format(k.lhs, k.desc)
   end
-  vim.notify(table.concat(lines, "\n"))
+  vim.notify(table.concat(lines, '\n'))
 end
 
 -- opts は bufnr ごとに新規生成するので、テーブルを共有して desc が混ざる事故がない.
@@ -296,4 +293,3 @@ map.set('n', '<leader>b', function()
   render(list_buf)
   setup_keymaps(list_buf)
 end)
-

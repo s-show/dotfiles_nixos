@@ -1,5 +1,5 @@
 return {
-  "folke/snacks.nvim",
+  'folke/snacks.nvim',
   priority = 1000,
   lazy = false,
   ---@type snacks.Config
@@ -23,7 +23,7 @@ return {
     words = { enabled = false },
   },
   keys = {
-    { "<leader>ss", function () Snacks.picker.smart() end },
-    { "<leader>sp", function () Snacks.picker() end }
-  }
+    { '<leader>ss', function() Snacks.picker.smart() end },
+    { '<leader>sp', function() Snacks.picker() end },
+  },
 }

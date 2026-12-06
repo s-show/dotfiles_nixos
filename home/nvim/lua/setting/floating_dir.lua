@@ -316,8 +316,10 @@ local function split(winid, vertical, file)
       return win
     end
   end
-  vim.notify('[dir.split] 新しいウィンドウが作られませんでした (switchbuf 等で既存ウィンドウに移動した可能性)',
-    LEVEL.DEBUG)
+  vim.notify(
+    '[dir.split] 新しいウィンドウが作られませんでした (switchbuf 等で既存ウィンドウに移動した可能性)',
+    LEVEL.DEBUG
+  )
   return nil
 end
 
@@ -438,14 +440,14 @@ local KEYMAPS = {
   {
     lhs = 'zd',
     desc = '切り取り（貼り付け元に指定）',
-    rhs = function(b)
+    rhs = function()
       return cut
     end,
   },
   {
     lhs = 'zy',
     desc = 'コピー（貼り付け元に指定）',
-    rhs = function(b)
+    rhs = function()
       return copy
     end,
   },
@@ -485,10 +487,12 @@ local KEYMAPS = {
     end,
   },
   {
-    lhs = '-', desc = '親ディレクトリへ（{count}- もOK）',
+    lhs = '-',
+    desc = '親ディレクトリへ（{count}- もOK）',
     -- 上書きの事情は map.set('n', '-', ...) を置く理由 にまとめている.
     -- <Plug> は noremap でも展開されるが, 意図を示すため remap = true を明示する.
-    remap = true, silent = true,
+    remap = true,
+    silent = true,
     rhs = function()
       return '<Plug>(nvim-dir-up)'
     end,
@@ -508,7 +512,7 @@ keymap_help = function()
   for _, k in ipairs(KEYMAPS) do
     lines[#lines + 1] = ('%s: %s'):format(k.lhs, k.desc)
   end
-  vim.notify(table.concat(lines, "\n"))
+  vim.notify(table.concat(lines, '\n'))
 end
 
 -- opts は bufnr ごとに新規生成するので、テーブルを共有して desc が混ざる事故がない.
@@ -538,7 +542,7 @@ map.set('n', '-', function()
     -- Undo を記録しないようにする
     -- この設定無しだと `u` を押したときに表示内容が消えてしまう
     vim.bo.undolevels = -1
-    vim.cmd("edit ./")
+    vim.cmd('edit ./')
   end
 end)
 
@@ -564,5 +568,5 @@ api.nvim_create_autocmd('FileType', {
     -- 通り過ぎた dir バッファが loaded=0 listed=1 の幽霊として残らなくなる.
     -- 展開状態 (fold)・カーソル行・b: 変数は wipe で失われる点は注意.
     vim.bo.bufhidden = 'wipe'
-  end
+  end,
 })

@@ -6,7 +6,7 @@ return {
     -- dependencies = { "saghen/blink.cmp" },
     preview = {
       -- icon_provider = "internal",   -- "mini" or "devicons"
-      icon_provider = "mini",   -- "mini" or "devicons"
-    }
-  }
+      icon_provider = 'mini', -- "mini" or "devicons"
+    },
+  },
 }

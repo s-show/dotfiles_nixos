@@ -1,7 +1,6 @@
-
 return {
   {
-    "lambdalisue/vim-gin",
-    lazy = false
+    'lambdalisue/vim-gin',
+    lazy = false,
   },
 }

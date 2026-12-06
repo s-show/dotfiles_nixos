@@ -1,4 +1,4 @@
-vim.api.nvim_create_autocmd({'FileType'}, {
+vim.api.nvim_create_autocmd({ 'FileType' }, {
   pattern = { 'gin-diff', 'gin-log', 'gin-status' },
   callback = function()
     local keymap = vim.keymap.set
@@ -16,9 +16,9 @@ vim.api.nvim_create_autocmd({'FileType'}, {
 vim.api.nvim_create_autocmd({ 'FileType' }, {
   pattern = 'gin-status',
   callback = function()
-  local keymap = vim.keymap.set
-  local opts = { buffer = true, noremap = true }
-  keymap({ 'n' }, 'h', '<Plug>(gin-action-stage)', opts)
-  keymap({ 'n' }, 'l', '<Plug>(gin-action-unstage)', opts)
+    local keymap = vim.keymap.set
+    local opts = { buffer = true, noremap = true }
+    keymap({ 'n' }, 'h', '<Plug>(gin-action-stage)', opts)
+    keymap({ 'n' }, 'l', '<Plug>(gin-action-unstage)', opts)
   end,
 })

@@ -11,16 +11,16 @@ vim.g.loaded_netrwSettings = 1
 vim.g.loaded_netrwFileHandlers = 1
 
 -- `w`や`q`などのコマンドをコマンド履歴に残さないようにする設定
-vim.api.nvim_create_autocmd("ModeChanged", {
-  pattern = "c:*",
+vim.api.nvim_create_autocmd('ModeChanged', {
+  pattern = 'c:*',
   -- group = utils.augroup,
   callback = function()
-    local cmd = vim.fn.histget(":", -1)
-    if cmd == "x" or cmd == "xa" or cmd:match("^w?q?a?!?$") then
-      vim.fn.histdel(":", -1)
+    local cmd = vim.fn.histget(':', -1)
+    if cmd == 'x' or cmd == 'xa' or cmd:match('^w?q?a?!?$') then
+      vim.fn.histdel(':', -1)
     end
   end,
-  desc = "Not record 'w', 'q' etc command in command_history"
+  desc = "Not record 'w', 'q' etc command in command_history",
 })
 
 -- コマンド履歴の保存件数を1000件にする
@@ -31,18 +31,16 @@ vim.opt.autoread = true
 -- カーソル下の単語をハイライトする
 -- https://zenn.dev/itmammoth/articles/e6d84bc346c78a#1.-%E3%82%AB%E3%83%BC%E3%82%BD%E3%83%AB%E4%B8%8B%E3%81%AE%E5%8D%98%E8%AA%9E%E3%82%92%E3%83%8F%E3%82%A4%E3%83%A9%E3%82%A4%E3%83%88%E3%81%99%E3%82%8B 参照
 vim.keymap.set('n', '<space><space>', function()
-    vim.fn.setreg('/', vim.fn.expand('<cword>'))
-    vim.opt.hlsearch = true
-  end,
-  { desc = "Highlight word under cursor" }
-)
+  vim.fn.setreg('/', vim.fn.expand('<cword>'))
+  vim.opt.hlsearch = true
+end, { desc = 'Highlight word under cursor' })
 
 -- `K` をタイプするとカーソル下のキーワードのヘルプを表示
 -- ヘルプ画面でも使用可能
 vim.opt_global.keywordprg = ':help'
 
 -- カーソルが行頭/末にあるとき、カーソルキー、BackSpaceキー、スペースキーで前/次行に移動しないようにする。
-vim.opt.whichwrap = ""
+vim.opt.whichwrap = ''
 
 -- コマンドラインの実行結果を新しいバッファに追記するコマンドを作成
 -- https://www.reddit.com/r/neovim/comments/zhweuc/whats_a_fast_way_to_load_the_output_of_a_command/ を参考に作成
@@ -54,10 +52,10 @@ vim.api.nvim_create_user_command('Redir', function(ctx)
 end, { nargs = '+', complete = 'command' })
 
 -- ヤンクした箇所をハイライトする
-vim.api.nvim_create_autocmd("TextYankPost", {
-  pattern = "*",
+vim.api.nvim_create_autocmd('TextYankPost', {
+  pattern = '*',
   callback = function()
-    if vim.v.event.operator == "y" then
+    if vim.v.event.operator == 'y' then
       vim.hl.hl_op({ timeout = 300 })
     end
   end,

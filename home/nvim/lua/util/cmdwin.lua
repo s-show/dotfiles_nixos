@@ -36,7 +36,7 @@ function M.cmdline_fuzzy_search()
       -- コマンドラインを再描画
       vim.cmd('redraw')
       vim.cmd('normal! gg')
-    end
+    end,
   })
 
   -- Enterキーで検索を確定するキーマッピングを追加
@@ -52,7 +52,7 @@ function M.cmdline_fuzzy_search()
         -- 空のコマンドを実行してコマンドラインを閉じる
         return '<C-u><Esc>'
       end, { expr = true })
-    end
+    end,
   })
 
   -- ESCキーでキャンセル
@@ -70,7 +70,7 @@ function M.cmdline_fuzzy_search()
         -- キーマッピングを削除
         pcall(vim.keymap.del, 'c', '<CR>')
       end)
-    end
+    end,
   })
 end
 

@@ -1,4 +1,4 @@
 return {
-  "tkmpypy/chowcho.nvim",
+  'tkmpypy/chowcho.nvim',
   opts = {},
 }

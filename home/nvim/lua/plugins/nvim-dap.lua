@@ -1,32 +1,32 @@
 return {
-  "mfussenegger/nvim-dap",
+  'mfussenegger/nvim-dap',
   dependencies = {
     {
-      "igorlfs/nvim-dap-view",
+      'igorlfs/nvim-dap-view',
       opts = {
         auto_toggle = true,
         winbar = {
           sections = {
-            "console",
-            "watches",
-            "scopes",
-            "exceptions",
-            "breakpoints",
-            "threads",
-            "repl",
+            'console',
+            'watches',
+            'scopes',
+            'exceptions',
+            'breakpoints',
+            'threads',
+            'repl',
           },
           controls = {
             enabled = true,
-            position = "left", -- ボタンの配置位置 ("left"|"right")
+            position = 'left', -- ボタンの配置位置 ("left"|"right")
           },
         },
       },
     },
-    "nvim-neotest/nvim-nio",
+    'nvim-neotest/nvim-nio',
     {
-      "theHamsta/nvim-dap-virtual-text",
+      'theHamsta/nvim-dap-virtual-text',
       opts = {},
     },
   },
-  lazy = true
+  lazy = true,
 }

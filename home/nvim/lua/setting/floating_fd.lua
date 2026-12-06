@@ -14,7 +14,8 @@ local function warn(msg)
   vim.notify('dir: ' .. msg, LEVEL.WARN)
 end
 
-local function fail(msg)
+-- lint 対策で `fail()` を `_fail()` に変更している
+local function _fail(msg)
   vim.notify('dir: ' .. msg, LEVEL.ERROR)
 end
 
@@ -103,8 +104,10 @@ local function split(winid, vertical, file)
       return win
     end
   end
-  vim.notify('[dir.split] 新しいウィンドウが作られませんでした (switchbuf 等で既存ウィンドウに移動した可能性)',
-    LEVEL.DEBUG)
+  vim.notify(
+    '[dir.split] 新しいウィンドウが作られませんでした (switchbuf 等で既存ウィンドウに移動した可能性)',
+    LEVEL.DEBUG
+  )
   return nil
 end
 
@@ -223,7 +226,7 @@ local KEYMAPS = {
   {
     lhs = '/',
     desc = '絞り込み曖昧検索',
-    rhs = function(b)
+    rhs = function()
       return cmdwin.cmdline_fuzzy_search
     end,
   },
@@ -242,7 +245,7 @@ keymap_help = function()
   for _, k in ipairs(KEYMAPS) do
     lines[#lines + 1] = ('%s: %s'):format(k.lhs, k.desc)
   end
-  vim.notify(table.concat(lines, "\n"))
+  vim.notify(table.concat(lines, '\n'))
 end
 
 -- opts は bufnr ごとに新規生成するので、テーブルを共有して desc が混ざる事故がない.
@@ -270,14 +273,7 @@ map.set('n', '<leader>f', function()
     local file_list = fd.get_files('.')
     if file_list ~= nil then
       local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-      vim.api.nvim_buf_set_text(
-        0,
-        row - 1,
-        col,
-        row - 1,
-        col,
-        file_list
-      )
+      vim.api.nvim_buf_set_text(0, row - 1, col, row - 1, col, file_list)
     end
     setup_keymaps(list_buf)
   end

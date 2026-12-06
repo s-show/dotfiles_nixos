@@ -1,3 +1,3 @@
 return {
-  { "https://github.com/Kaikacy/Lemons.nvim" }
+  { 'https://github.com/Kaikacy/Lemons.nvim' },
 }

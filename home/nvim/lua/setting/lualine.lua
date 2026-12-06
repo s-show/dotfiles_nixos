@@ -25,10 +25,14 @@ require('lualine').setup({
     lualine_a = { 'mode' },
     lualine_b = { 'branch', 'diff', 'diagnostics' },
     lualine_c = { { 'filename', path = 4 } },
-    lualine_x = { 'encoding', { 'fileformat', icons_enabled = true, symbols = { unix = 'LF', dow = 'CRLF', mac = 'CR' } }, 'filetype' },
+    lualine_x = {
+      'encoding',
+      { 'fileformat', icons_enabled = true, symbols = { unix = 'LF', dow = 'CRLF', mac = 'CR' } },
+      'filetype',
+    },
     -- lualine_y = { 'progress' },
     lualine_y = {},
-    lualine_z = { 'location' }
+    lualine_z = { 'location' },
   },
   inactive_sections = {
     lualine_a = {},
@@ -37,6 +41,6 @@ require('lualine').setup({
     lualine_x = {},
     -- lualine_y = { 'progress' },
     lualine_y = {},
-    lualine_z = {}
+    lualine_z = {},
   },
 })

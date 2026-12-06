@@ -5,9 +5,9 @@ return {
   opts = {
     -- extend_motions = { 'w', 'b', 'e', 'ge', 'f' },
     -- extend_modes = { 'n', 'v', 'o', 'c' }
-    debug = false
+    debug = false,
   },
   dependencies = {
-    'sirasagi62/tinysegmenter.nvim'
+    'sirasagi62/tinysegmenter.nvim',
   },
 }

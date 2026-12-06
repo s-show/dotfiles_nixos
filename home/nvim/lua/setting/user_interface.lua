@@ -28,11 +28,11 @@ vim.opt.breakindent = true
 vim.opt.formatoptions = 'l'
 vim.opt.lbr = true
 vim.opt.guicursor = table.concat({
-  "n-v:block",   -- ノーマル/ビジュアル/コマンドライン
-  "i-c-t:ver25", -- 挿入/コマンドライン/ターミナルモード
-  "r-cr:hor50",  -- 置換モード
-  "o:hor75",     -- オペレータペンディングモード
-}, ",")
+  'n-v:block', -- ノーマル/ビジュアル/コマンドライン
+  'i-c-t:ver25', -- 挿入/コマンドライン/ターミナルモード
+  'r-cr:hor50', -- 置換モード
+  'o:hor75', -- オペレータペンディングモード
+}, ',')
 
 --=======================================================================================
 -- Tab系
@@ -57,12 +57,12 @@ if ok then
       targets = {
         'cmd',
         'msg',
-        'pager'
+        'pager',
       },
     },
   })
-  vim.opt.messagesopt.maxheight = 0.5  -- Maximum height.
-  vim.opt.messagesopt.timeout = 4000  -- Time a message is visible in the message window.
+  vim.opt.messagesopt.maxheight = 0.5 -- Maximum height.
+  vim.opt.messagesopt.timeout = 4000 -- Time a message is visible in the message window.
 
   vim.opt.cmdheight = 0
 
@@ -75,30 +75,15 @@ if ok then
     for _, win in ipairs(wins) do
       local buf = vim.api.nvim_win_get_buf(win)
       local ft = vim.bo[buf].filetype
-      if ft == "msgbox" then
+      if ft == 'msgbox' then
         vim.api.nvim_win_set_config(win, { hide = true })
         return
       end
     end
   end
 
-  vim.keymap.set("n", "<C-L>", function()
+  vim.keymap.set('n', '<C-L>', function()
     hide_msgbox()
-    return "<Cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-L><CR>"
+    return '<Cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-L><CR>'
   end, { expr = true })
-end
-
-function Win_list()
-  -- 表示中のウィンドウ一覧を取得
-  local tabs = vim.api.nvim_list_tabpages()
-  for _, tab in ipairs(tabs) do
-    local wins = vim.api.nvim_tabpage_list_wins(tab)
-    for _, win in ipairs(wins) do
-      local buf = vim.api.nvim_win_get_buf(win)
-      local buftype = vim.api.nvim_get_option_value('buftype', { buf = buf })
-      local ft = vim.bo[buf].filetype
-      local name = vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(win))
-      vim.notify('bufnum: ' .. buf .. ', buftype: ' .. buftype .. ', filetype: ' .. ft .. ', name: ' .. name)
-    end
-  end
 end

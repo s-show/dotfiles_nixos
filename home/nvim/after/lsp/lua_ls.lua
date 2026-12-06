@@ -46,14 +46,14 @@ return {
       workspace = {
         checkThirdParty = false,
         library = {
-          vim.env.VIMRUNTIME
+          vim.env.VIMRUNTIME,
           -- 必要ならここに追加パスを足す
           -- '${3rd}/luv/library'
           -- '${3rd}/busted/library'
-        }
+        },
         -- 'runtimepath' 全体を使う方法（遅くなるため自分の設定には不向き）。
         -- library = vim.api.nvim_get_runtime_file('', true),
-      }
+      },
     })
   end,
   settings = {

@@ -19,7 +19,8 @@ if not ok_mod then
   return
 end
 
-local root = (vim.uv.os_tmpdir() or '/tmp') .. '/nvim-floating-buffer-test-'
+local root = (vim.uv.os_tmpdir() or '/tmp')
+  .. '/nvim-floating-buffer-test-'
   .. tostring((vim.uv.os_getpid and vim.uv.os_getpid()) or vim.uv.now())
 
 local pass, failn = 0, 0
@@ -106,16 +107,17 @@ vim.bo[tagbuf].buflisted = true
 
 local lb = open_listing()
 local lines = listing_lines(lb)
-check('listed バッファが一覧に出る',
+check(
+  'listed バッファが一覧に出る',
   goto_entry(lb, entry(alpha, 'alpha.txt'))
     and goto_entry(lb, entry(beta, 'beta.txt'))
     and goto_entry(lb, entry(weird, '9: weird.txt')),
-  vim.inspect(lines))
+  vim.inspect(lines)
+)
 check('末尾 / の dir 形式バッファは除外', not table.concat(lines, '\n'):match('subdir'))
 check('[Msg] などのタグ名は除外', not table.concat(lines, '\n'):match('%[Msg%]'))
 -- buflisted なのは alpha / beta / weird と起動時バッファ ([No Name]) の 4 件のみ.
-check('一覧は listed バッファのみ (dir / タグ名は数に入らない)',
-  #lines == 4, vim.inspect(lines))
+check('一覧は listed バッファのみ (dir / タグ名は数に入らない)', #lines == 4, vim.inspect(lines))
 
 -- [2] q で一覧を閉じると wipe される (幽霊バッファを残さない)
 feed('q')
@@ -136,9 +138,11 @@ lb = open_listing()
 goto_entry(lb, entry(weird, '9: weird.txt'))
 local beta_before = api.nvim_buf_is_valid(beta)
 feed('bd')
-check('名前に `:` と数字を含む行の bd は正しいバッファを消す',
+check(
+  '名前に `:` と数字を含む行の bd は正しいバッファを消す',
   not api.nvim_buf_is_valid(weird) and api.nvim_buf_is_valid(beta) == beta_before,
-  vim.inspect(listing_lines(lb)))
+  vim.inspect(listing_lines(lb))
+)
 feed('q')
 
 -- [5] 変更済みバッファの bd は E89 をそのまま出さず、一覧はそのまま残る
@@ -147,11 +151,16 @@ lb = open_listing()
 goto_entry(lb, entry(beta, 'beta.txt'))
 feed('bd')
 local m = msg()
-check('変更済みバッファの bd は警告になる',
-  api.nvim_buf_is_valid(beta) and m:match('buffer: bd') ~= nil and m:match('未保存') ~= nil, m:sub(-400))
+check(
+  '変更済みバッファの bd は警告になる',
+  api.nvim_buf_is_valid(beta) and m:match('buffer: bd') ~= nil and m:match('未保存') ~= nil,
+  m:sub(-400)
+)
 check('変更済みバッファの bd で E89 が素に出ない', m:match('E89') == nil, m:sub(-400))
-check('変更済みバッファの bd 後も一覧が残る',
-  api.nvim_buf_is_valid(lb) and #fn.getbufinfo(lb)[1].windows == 1)
+check(
+  '変更済みバッファの bd 後も一覧が残る',
+  api.nvim_buf_is_valid(lb) and #fn.getbufinfo(lb)[1].windows == 1
+)
 feed('q')
 
 -- [6] 一覧を開いた後に別経路で消された行 (stale) を叩いても壊れない
@@ -164,13 +173,11 @@ api.nvim_win_set_cursor(0, { gamma_row or 1, 0 })
 feed('bd')
 m = msg()
 check('stale 行の bd は警告して止まる', m:match('もう存在しません') ~= nil, m:sub(-400))
-check('stale 行の bd で一覧は消えない',
-  api.nvim_buf_is_valid(lb) and #fn.getbufinfo(lb)[1].windows == 1)
+check('stale 行の bd で一覧は消えない', api.nvim_buf_is_valid(lb) and #fn.getbufinfo(lb)[1].windows == 1)
 feed('zo')
 m = msg()
 check('stale 行の zo は警告して止まる', m:match('もう存在しません') ~= nil, m:sub(-400))
-check('stale 行の zo で一覧は消えない',
-  api.nvim_buf_is_valid(lb) and #fn.getbufinfo(lb)[1].windows == 1)
+check('stale 行の zo で一覧は消えない', api.nvim_buf_is_valid(lb) and #fn.getbufinfo(lb)[1].windows == 1)
 feed('q')
 
 -- [7] zo: 前のウィンドウに開いて一覧は wipe
@@ -180,8 +187,11 @@ api.nvim_command('wincmd w')
 lb = open_listing()
 goto_entry(lb, entry(beta, 'beta.txt'))
 feed('zo')
-check('zo で選択バッファがウィンドウに表示される', #fn.getbufinfo(beta)[1].windows >= 1,
-  vim.inspect(fn.getbufinfo(beta)))
+check(
+  'zo で選択バッファがウィンドウに表示される',
+  #fn.getbufinfo(beta)[1].windows >= 1,
+  vim.inspect(fn.getbufinfo(beta))
+)
 check('zo で一覧バッファが wipe される', not api.nvim_buf_is_valid(lb))
 api.nvim_win_set_buf(prev_win, fn.bufadd(root .. '/host.txt'))
 api.nvim_command('silent! only')

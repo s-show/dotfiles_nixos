@@ -9,8 +9,9 @@ local fn = vim.fn
 
 local LEVEL = vim.log.levels
 
-local function warn(msg)
-  vim.notify('dir: ' .. msg, LEVEL.WARN)
+-- lint 対策で `warn()` を `_warn()` に変更している
+local function _warn(msg)
+  vim.notify('help: ' .. msg, LEVEL.WARN)
 end
 
 local function fail(msg)
@@ -92,7 +93,7 @@ keymap_help = function()
   for _, k in ipairs(KEYMAPS) do
     lines[#lines + 1] = ('%s: %s'):format(k.lhs, k.desc)
   end
-  vim.notify(table.concat(lines, "\n"))
+  vim.notify(table.concat(lines, '\n'))
 end
 
 -- opts は bufnr ごとに新規生成するので、テーブルを共有して desc が混ざる事故がない.
@@ -118,25 +119,21 @@ local function get_help_tags()
     langs[lang] = true
   end
 
-  for _, path in ipairs(vim.fn.globpath(
-    vim.o.runtimepath, "doc/tags*", true, true
-  )) do
-    local name = vim.fn.fnamemodify(path, ":t")
-    local lang = name == "tags" and "en"
-        or name:match("^tags%-(..)$")
+  for _, path in ipairs(vim.fn.globpath(vim.o.runtimepath, 'doc/tags*', true, true)) do
+    local name = vim.fn.fnamemodify(path, ':t')
+    local lang = name == 'tags' and 'en' or name:match('^tags%-(..)$')
 
     if lang and langs[lang] and vim.fn.filereadable(path) == 1 then
-      local dir = vim.fn.fnamemodify(path, ":h")
+      local dir = vim.fn.fnamemodify(path, ':h')
 
       for _, line in ipairs(vim.fn.readfile(path)) do
-        local tag, file, command =
-            line:match("^([^\t]+)\t([^\t]+)\t(.+)$")
+        local tag, file, command = line:match('^([^\t]+)\t([^\t]+)\t(.+)$')
 
-        if tag and not tag:match("^!_TAG_") and not seen[tag] then
+        if tag and not tag:match('^!_TAG_') and not seen[tag] then
           seen[tag] = true
           items[#items + 1] = {
             tag = tag,
-            file = dir .. "/" .. file,
+            file = dir .. '/' .. file,
             command = command,
           }
         end
@@ -160,14 +157,7 @@ map.set('n', '<leader>h', function()
     end, get_help_tags())
     if #helptags > 0 then
       local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-      vim.api.nvim_buf_set_text(
-        0,
-        row - 1,
-        col,
-        row - 1,
-        col,
-        helptags
-      )
+      vim.api.nvim_buf_set_text(0, row - 1, col, row - 1, col, helptags)
     end
     api.nvim_win_set_cursor(win_id, { 1, 0 })
     setup_keymaps(list_buf)

@@ -20,7 +20,7 @@ OUTPUT_DIR=$(dirname "$OUTPUT_FILE")
 mkdir -p "$OUTPUT_DIR"
 
 # PowerShellコマンド: クリップボード画像をWindowsのTempに保存
-PS_COMMAND=' 
+PS_COMMAND='
 try { 
     Add-Type -AssemblyName System.Windows.Forms
     if ([System.Windows.Forms.Clipboard]::ContainsImage()) {
@@ -40,8 +40,7 @@ try {
 '
 
 # PowerShellを実行してパスを取得
-WIN_TEMP_PATH=$(/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -Command "$PS_COMMAND" | tr -d '\r')
-
+WIN_TEMP_PATH=$(/mnt/c/Program\ Files/PowerShell/7/pwsh.exe -NoProfile -Command "$PS_COMMAND" | tr -d '\r')
 # エラーチェック
 if [ $? -ne 0 ] || [ -z "$WIN_TEMP_PATH" ]; then
     echo "Error: No image found."

@@ -1,4 +1,5 @@
-{pkgs, ...}: let
+{ pkgs, ... }:
+let
   yazi-plugins = pkgs.fetchFromGitHub {
     owner = "yazi-rs";
 
@@ -6,7 +7,8 @@
     rev = "...";
     hash = "sha256-...";
   };
-in {
+in
+{
   programs.yazi = {
     enable = true;
 
@@ -43,7 +45,6 @@ in {
       require("starship"):setup()
     '';
 
-
     keymap = {
       manager.prepend_keymap = [
         {
@@ -53,7 +54,10 @@ in {
         }
 
         {
-          on = ["c" "m"];
+          on = [
+            "c"
+            "m"
+          ];
           run = "plugin chmod";
           desc = "Chmod on selected files";
         }

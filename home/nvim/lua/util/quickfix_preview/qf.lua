@@ -14,7 +14,7 @@ function M.populate_files(file_list)
     table.insert(qflist, {
       filename = file,
       lnum = 1,
-      text = file
+      text = file,
     })
   end
   vim.fn.setqflist(qflist)
@@ -53,16 +53,13 @@ function M.open_in_split(split_cmd, close)
   local lnum = (item.lnum and item.lnum > 0) and item.lnum or 1
 
   -- split_cmd は "vsplit" か "split"
-  local cmd = string.format('%s +%d %s',
-    split_cmd,
-    lnum,
-    vim.fn.fnameescape(filename))
+  local cmd = string.format('%s +%d %s', split_cmd, lnum, vim.fn.fnameescape(filename))
 
-  vim.cmd('cclose')   -- ウィンドウ操作を簡単にするために Quickfix ウィンドウをいったん閉じる
+  vim.cmd('cclose') -- ウィンドウ操作を簡単にするために Quickfix ウィンドウをいったん閉じる
   vim.cmd('wincmd t') -- 左上のウィンドウに移動
-  vim.cmd(cmd)        -- 分割してファイルを開く
+  vim.cmd(cmd) -- 分割してファイルを開く
   if close == false then
-    vim.cmd('copen')  -- Quickfix ウィンドウを再度開く
+    vim.cmd('copen') -- Quickfix ウィンドウを再度開く
   end
   if split_cmd == 'split' then
     vim.cmd('vertical wincmd =')
@@ -93,7 +90,7 @@ function M.populate_buffers()
         bufnr = bufinfo.bufnr,
         lnum = bufinfo.lnum or 1,
         col = 1,
-        text = text
+        text = text,
       })
     end
   end
@@ -118,9 +115,9 @@ function M.populate_oldfiles()
     if oldfile ~= '' then
       table.insert(qflist, {
         filename = oldfile,
-        lnum     = 1,
-        col      = 1,
-        text     = oldfile
+        lnum = 1,
+        col = 1,
+        text = oldfile,
       })
     end
   end

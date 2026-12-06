@@ -1,13 +1,13 @@
 return {
-  "folke/styler.nvim",
+  'folke/styler.nvim',
   opts = {
     themes = {
       help = {
         colorscheme = 'slate',
       },
       markdown = {
-        colorscheme = 'nightfox'
-      }
-    }
-  }
+        colorscheme = 'nightfox',
+      },
+    },
+  },
 }

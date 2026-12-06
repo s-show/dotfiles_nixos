@@ -22,9 +22,10 @@ if not ok_dir or not fs_ok then
   return
 end
 
-local NL = '\0'            -- 一覧行で改行が NUL にエンコードされる (nvim/dir.lua:encode_name)
+local NL = '\0' -- 一覧行で改行が NUL にエンコードされる (nvim/dir.lua:encode_name)
 local RAW = string.char(10) -- 実ファイル名に入る改行
-local root = (vim.uv.os_tmpdir() or '/tmp') .. '/nvim-floating-dir-test-'
+local root = (vim.uv.os_tmpdir() or '/tmp')
+  .. '/nvim-floating-dir-test-'
   .. tostring((vim.uv.os_getpid and vim.uv.os_getpid()) or vim.uv.now())
 
 local pass, failn = 0, 0
@@ -94,22 +95,34 @@ require('setting.floating_dir')
 
 -- ===== 一覧描画とマッピング =====
 local dirbuf = fresh()
-check('listing rendered', #api.nvim_buf_get_lines(dirbuf, 0, -1, false) == 7,
-  #api.nvim_buf_get_lines(dirbuf, 0, -1, false))
+check(
+  'listing rendered',
+  #api.nvim_buf_get_lines(dirbuf, 0, -1, false) == 7,
+  #api.nvim_buf_get_lines(dirbuf, 0, -1, false)
+)
 local dash = fn.maparg('-', 'n', false, true)
-check('- is buffer-local <Plug>(nvim-dir-up)', dash.rhs == '<Plug>(nvim-dir-up)' and dash.buffer == dirbuf,
-  vim.inspect(dash))
+check(
+  '- is buffer-local <Plug>(nvim-dir-up)',
+  dash.rhs == '<Plug>(nvim-dir-up)' and dash.buffer == dirbuf,
+  vim.inspect(dash)
+)
 -- Method A: 一覧/dir バッファは閉じた時点で wipe する運用 (unload は幽霊を残す)
 check('bufhidden = wipe', vim.bo[dirbuf].bufhidden == 'wipe', vim.bo[dirbuf].bufhidden)
-check('o overrides builtin <Plug>(nvim-dir-split)', (fn.maparg('o', 'n', false, true).desc or ''):find('新規作成') ~= nil,
-  vim.inspect(fn.maparg('o', 'n', false, true)))
+check(
+  'o overrides builtin <Plug>(nvim-dir-split)',
+  (fn.maparg('o', 'n', false, true).desc or ''):find('新規作成') ~= nil,
+  vim.inspect(fn.maparg('o', 'n', false, true))
+)
 
 -- ===== dd =====
 dirbuf = fresh()
 goto_entry('full/')
 feed('dd')
-check('dd refuses non-empty dir', fn.isdirectory(root .. '/full') == 1
-  and msg():find('中身があるため削除できません') ~= nil, msg():match('dir:[^\n]*'))
+check(
+  'dd refuses non-empty dir',
+  fn.isdirectory(root .. '/full') == 1 and msg():find('中身があるため削除できません') ~= nil,
+  msg():match('dir:[^\n]*')
+)
 
 dirbuf = fresh()
 goto_entry('emptydir/')
@@ -122,12 +135,20 @@ feed('dd')
 goto_entry('with' .. NL .. 'nl.txt')
 feed('dd')
 check("dd removes q'uote.txt", fn.filereadable(root .. "/q'uote.txt") == 0, msg():match('dir:[^\n]*'))
-check('dd removes name with newline', fn.filereadable(root .. '/with' .. RAW .. 'nl.txt') == 0, msg():match('dir:[^\n]*'))
+check(
+  'dd removes name with newline',
+  fn.filereadable(root .. '/with' .. RAW .. 'nl.txt') == 0,
+  msg():match('dir:[^\n]*')
+)
 
 dirbuf = fresh()
 goto_entry('full/')
 feed('zo')
-check('zo on dir refused with reason', msg():find('ディレクトリには使えません') ~= nil, msg():match('dir:[^\n]*'))
+check(
+  'zo on dir refused with reason',
+  msg():find('ディレクトリには使えません') ~= nil,
+  msg():match('dir:[^\n]*')
+)
 
 -- ===== zd / zp : 一覧を subdir へ移動してから貼り付け =====
 dirbuf = fresh()
@@ -135,8 +156,11 @@ goto_entry('sp ace.txt')
 feed('zd')
 goto_entry('plain.txt')
 feed('zp')
-check('paste into same listing dir is refused', fn.filereadable(root .. '/plain.txt') == 1
-  and msg():find('貼り付け先が同じ') ~= nil, msg():match('dir:[^\n]*'))
+check(
+  'paste into same listing dir is refused',
+  fn.filereadable(root .. '/plain.txt') == 1 and msg():find('貼り付け先が同じ') ~= nil,
+  msg():match('dir:[^\n]*')
+)
 
 dirbuf = fresh()
 goto_entry('sp ace.txt')
@@ -144,10 +168,16 @@ feed('zd')
 goto_entry('full/')
 feed('<CR>') -- 一覧を full/ へ移動 (本番のフローそのもの)
 feed('zp')
-check('zd + navigate + zp moves "sp ace.txt" into full/',
-  fn.filereadable(root .. '/sp ace.txt') == 0 and fn.filereadable(root .. '/full/sp ace.txt') == 1, msg():match('dir:[^\n]*'))
-check('listing shows the moved file', table.concat(api.nvim_buf_get_lines(0, 0, -1, false), '|'):find('sp ace.txt') ~= nil,
-  table.concat(api.nvim_buf_get_lines(0, 0, -1, false), '|'))
+check(
+  'zd + navigate + zp moves "sp ace.txt" into full/',
+  fn.filereadable(root .. '/sp ace.txt') == 0 and fn.filereadable(root .. '/full/sp ace.txt') == 1,
+  msg():match('dir:[^\n]*')
+)
+check(
+  'listing shows the moved file',
+  table.concat(api.nvim_buf_get_lines(0, 0, -1, false), '|'):find('sp ace.txt') ~= nil,
+  table.concat(api.nvim_buf_get_lines(0, 0, -1, false), '|')
+)
 goto_entry('x.txt')
 feed('zp')
 check('clipboard cleared after successful paste', msg():find('貼り付け元がありません') ~= nil)
@@ -159,8 +189,11 @@ feed('zy')
 goto_entry('full/')
 feed('<CR>')
 feed('zp')
-check('zy + navigate + zp copies "h#hash.txt"',
-  fn.filereadable(root .. '/h#hash.txt') == 1 and fn.filereadable(root .. '/full/h#hash.txt') == 1, msg():match('dir:[^\n]*'))
+check(
+  'zy + navigate + zp copies "h#hash.txt"',
+  fn.filereadable(root .. '/h#hash.txt') == 1 and fn.filereadable(root .. '/full/h#hash.txt') == 1,
+  msg():match('dir:[^\n]*')
+)
 goto_entry('plain.txt')
 feed('zy')
 goto_entry('emptydir/')
@@ -179,35 +212,55 @@ check('zy/zp copies a dir', fn.isdirectory(root .. '/full/emptydir') == 1, msg()
 dirbuf = fresh()
 goto_entry('plain.txt')
 feed('rnew name.txt\n')
-check('r renames with space in new name', fn.filereadable(root .. '/plain.txt') == 0
-  and fn.filereadable(root .. '/new name.txt') == 1, msg():match('dir:[^\n]*'))
+check(
+  'r renames with space in new name',
+  fn.filereadable(root .. '/plain.txt') == 0 and fn.filereadable(root .. '/new name.txt') == 1,
+  msg():match('dir:[^\n]*')
+)
 
 dirbuf = fresh() -- 既存名へのリネーム (plain.txt / h#hash.txt は fresh で作り直されている)
 goto_entry('plain.txt')
 feed('rh#hash.txt\n')
-check('r refuses existing dest', fn.filereadable(root .. '/plain.txt') == 1
-  and msg():find('リネーム先が既にあります') ~= nil, msg():match('dir:[^\n]*'))
+check(
+  'r refuses existing dest',
+  fn.filereadable(root .. '/plain.txt') == 1 and msg():find('リネーム先が既にあります') ~= nil,
+  msg():match('dir:[^\n]*')
+)
 
 -- ===== o =====
 dirbuf = fresh()
 goto_entry('plain.txt')
 feed('ofolder sub/\n')
-check('o creates folder (trailing /)',
-  fn.isdirectory(root .. '/folder sub') == 1 and not msg():find('mkdir 失敗'), msg():match('dir:[^\n]*'))
+check(
+  'o creates folder (trailing /)',
+  fn.isdirectory(root .. '/folder sub') == 1 and not msg():find('mkdir 失敗'),
+  msg():match('dir:[^\n]*')
+)
 feed('ofile with space.txt\n')
 check('o creates file with space', fn.filereadable(root .. '/file with space.txt') == 1, msg():match('dir:[^\n]*'))
 feed('oh#hash.txt\n')
-check('o refuses existing file', fn.filereadable(root .. '/h#hash.txt') == 1 and msg():find('既にあります') ~= nil)
-check('listing reloaded after create', #api.nvim_buf_get_lines(dirbuf, 0, -1, false) == 9,
-  #api.nvim_buf_get_lines(dirbuf, 0, -1, false))
+check(
+  'o refuses existing file',
+  fn.filereadable(root .. '/h#hash.txt') == 1 and msg():find('既にあります') ~= nil
+)
+check(
+  'listing reloaded after create',
+  #api.nvim_buf_get_lines(dirbuf, 0, -1, false) == 9,
+  #api.nvim_buf_get_lines(dirbuf, 0, -1, false)
+)
 
 -- ===== ? =====
 feed('?')
 local help = msg()
-check('? help built from KEYMAPS',
-  help:find('dd: 削除（ディレクトリは空のときのみ）') ~= nil and help:find('<CR>: ディレクトリを開く') ~= nil
-  and help:find('-: 親ディレクトリへ') ~= nil and help:find('?: キーマッピングを表示') ~= nil
-  and help:find('Key Mapping') ~= nil, help:sub(-260))
+check(
+  '? help built from KEYMAPS',
+  help:find('dd: 削除（ディレクトリは空のときのみ）') ~= nil
+    and help:find('<CR>: ディレクトリを開く') ~= nil
+    and help:find('-: 親ディレクトリへ') ~= nil
+    and help:find('?: キーマッピングを表示') ~= nil
+    and help:find('Key Mapping') ~= nil,
+  help:sub(-260)
+)
 
 -- ===== zv / zo / q : ファイル窓 + 一覧窓の実戦形態 =====
 dirbuf = nil
@@ -219,24 +272,33 @@ goto_entry('h#hash.txt')
 feed('zv')
 local cur = fn.bufname(api.nvim_win_get_buf(api.nvim_get_current_win()))
 -- 分割(+1)後に一覧ウィンドウを閉じる(-1)ので正味は同数が正しい
-check('zv splits prev window and closes listing', #api.nvim_list_wins() == wins_before and cur:find('h#hash.txt') ~= nil,
-  ('wins %d->%d cur=%s'):format(wins_before, #api.nvim_list_wins(), cur))
+check(
+  'zv splits prev window and closes listing',
+  #api.nvim_list_wins() == wins_before and cur:find('h#hash.txt') ~= nil,
+  ('wins %d->%d cur=%s'):format(wins_before, #api.nvim_list_wins(), cur)
+)
 local dir_wins = 0
 for _, w in ipairs(api.nvim_list_wins()) do
   if api.nvim_win_get_buf(w) == dirbuf then
     dir_wins = dir_wins + 1
   end
 end
-check('no window shows the dir buffer after zv', dir_wins == 0,
-  ('dir_wins=%d wins=%d'):format(dir_wins, #api.nvim_list_wins()))
-check('dir buffer wiped after close', not api.nvim_buf_is_valid(dirbuf),
-  tostring(api.nvim_buf_is_valid(dirbuf)))
+check(
+  'no window shows the dir buffer after zv',
+  dir_wins == 0,
+  ('dir_wins=%d wins=%d'):format(dir_wins, #api.nvim_list_wins())
+)
+check('dir buffer wiped after close', not api.nvim_buf_is_valid(dirbuf), tostring(api.nvim_buf_is_valid(dirbuf)))
 
 dirbuf = open_listing(root)
 goto_entry('plain.txt')
 feed('zo')
-check('zo opens file and closes listing', fn.bufname(api.nvim_win_get_buf(api.nvim_get_current_win())):find('plain.txt') ~= nil
-  and not api.nvim_buf_is_valid(dirbuf), fn.bufname(api.nvim_win_get_buf(api.nvim_get_current_win())))
+check(
+  'zo opens file and closes listing',
+  fn.bufname(api.nvim_win_get_buf(api.nvim_get_current_win())):find('plain.txt') ~= nil
+    and not api.nvim_buf_is_valid(dirbuf),
+  fn.bufname(api.nvim_win_get_buf(api.nvim_get_current_win()))
+)
 
 -- 単一ウィンドウでも zv が「一覧を閉じてファイルを出す」ことを保つ (winnr('#') == 0 のフォールバック)
 for _, w in ipairs(api.nvim_list_wins()) do
@@ -256,16 +318,21 @@ for _, w in ipairs(api.nvim_list_wins()) do
     no_dir_win = false
   end
 end
-check('zv with single window opens file and drops listing',
+check(
+  'zv with single window opens file and drops listing',
   no_dir_win and fn.bufname(api.nvim_win_get_buf(api.nvim_get_current_win())):find('h#hash.txt') ~= nil,
-  ('wins=%s cur=%s'):format(vim.inspect(shown), fn.bufname(api.nvim_win_get_buf(api.nvim_get_current_win()))))
+  ('wins=%s cur=%s'):format(vim.inspect(shown), fn.bufname(api.nvim_win_get_buf(api.nvim_get_current_win())))
+)
 
 -- q で一覧を閉じる (last buffer unload 回避のため他ウィンドウにファイルを出す)
 api.nvim_command('vsplit ' .. root .. '/plain.txt')
 dirbuf = open_listing(root)
 feed('q')
-check('q closes listing window', api.nvim_get_current_buf() ~= dirbuf and not api.nvim_buf_is_valid(dirbuf),
-  ('cur=%s dirbuf=%s valid=%s'):format(api.nvim_get_current_buf(), dirbuf, tostring(api.nvim_buf_is_valid(dirbuf))))
+check(
+  'q closes listing window',
+  api.nvim_get_current_buf() ~= dirbuf and not api.nvim_buf_is_valid(dirbuf),
+  ('cur=%s dirbuf=%s valid=%s'):format(api.nvim_get_current_buf(), dirbuf, tostring(api.nvim_buf_is_valid(dirbuf)))
+)
 
 -- 後始末 (cwd が消えないよう tmp に退避してから削除)
 api.nvim_set_current_dir(vim.uv.os_tmpdir() or '/tmp')

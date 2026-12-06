@@ -8,7 +8,7 @@ local original_win_id = nil
 -- バッファ名に claude-code- が含まれるかチェック
 local function is_claude_code_buffer()
   local bufname = vim.api.nvim_buf_get_name(0)
-  return string.find(bufname, "claude%-code%-") ~= nil
+  return string.find(bufname, 'claude%-code%-') ~= nil
 end
 
 -- ウィンドウの内容をヤンクして閉じる関数
@@ -78,7 +78,7 @@ local function create_bottom_window()
     end
   end, {
     buffer = true,
-    desc = 'ノーマルモードで `q` で入力用バッファを閉じる'
+    desc = 'ノーマルモードで `q` で入力用バッファを閉じる',
   })
   -- ノーマルモードでの q キーマッピング
   vim.keymap.set('n', 'q', function()
@@ -88,7 +88,7 @@ local function create_bottom_window()
     end
   end, {
     buffer = true,
-    desc = 'ノーマルモードで `q` で入力用バッファを閉じる'
+    desc = 'ノーマルモードで `q` で入力用バッファを閉じる',
   })
   vim.keymap.set('i', '<C-c>', function()
     -- 元のバッファが設定されている場合のみ実行
@@ -97,7 +97,7 @@ local function create_bottom_window()
     end
   end, {
     buffer = true,
-    desc = 'インサートモードで `<C-c>` で入力用バッファを閉じる'
+    desc = 'インサートモードで `<C-c>` で入力用バッファを閉じる',
   })
 
   -- 200ms 待機してからインサートモードに入る
@@ -109,31 +109,21 @@ end
 -- キーマッピングの設定
 function M.setup()
   -- claude-code- バッファでのみ有効なキーマッピング
-  vim.api.nvim_create_autocmd({ "BufEnter", "BufNew" }, {
-    pattern = "*",
+  vim.api.nvim_create_autocmd({ 'BufEnter', 'BufNew' }, {
+    pattern = '*',
     callback = function()
       if is_claude_code_buffer() then
         -- <leader>gi で新しいウィンドウを作成
-        vim.keymap.set(
-          'n',
-          '<leader>gi',
-          create_bottom_window,
-          {
-            buffer = true,
-            desc = '<leader>gi で入力用バッファを開く'
-          }
-        )
-        vim.keymap.set(
-          't',
-          '<C-g>i',
-          create_bottom_window,
-          {
-            buffer = true,
-            desc = 'Ctrl-g + i で入力用バッファを開く'
-          }
-        )
+        vim.keymap.set('n', '<leader>gi', create_bottom_window, {
+          buffer = true,
+          desc = '<leader>gi で入力用バッファを開く',
+        })
+        vim.keymap.set('t', '<C-g>i', create_bottom_window, {
+          buffer = true,
+          desc = 'Ctrl-g + i で入力用バッファを開く',
+        })
       end
-    end
+    end,
   })
 end
 

@@ -1,25 +1,25 @@
 local chowcho = require('chowcho')
 chowcho.setup({
   -- Must be a single character. The length of the array is the maximum number of windows that can be moved.
-  labels = { "1", "2", "3", "4", "5", "6", "G", "H", "I" },
+  labels = { '1', '2', '3', '4', '5', '6', 'G', 'H', 'I' },
   use_exclude_default = true,
   ignore_case = true,
   selector = {
     float = {
-      border_style = "rounded",
+      border_style = 'rounded',
       icon_enabled = true,
       color = {
         label = {
-          active = "#DBD944",
-          inactive = "#44A1DB",
+          active = '#DBD944',
+          inactive = '#44A1DB',
         },
         text = {
-          active = "#DBD944",
-          inactive = "#44A1DB",
+          active = '#DBD944',
+          inactive = '#44A1DB',
         },
         border = {
-          active = "#faf0e6",
-          inactive = "#ffe4c4",
+          active = '#faf0e6',
+          inactive = '#ffe4c4',
         },
       },
       zindex = 1,
@@ -59,7 +59,7 @@ chowcho.setup({
 --   end
 -- )
 
-vim.keymap.set({ 'n', 't' }, "<M-w>", function()
+vim.keymap.set({ 'n', 't' }, '<M-w>', function()
   local result, _ = pcall(require, 'chowcho')
   if not result then
     vim.api.nvim_command('wincmd w')

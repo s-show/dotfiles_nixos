@@ -8,7 +8,8 @@ local fn = vim.fn
 
 local LEVEL = vim.log.levels
 
-local function warn(msg)
+-- lint 対策で `warn()` を `_warn()` に変更している
+local function _warn(msg)
   vim.notify('dir: ' .. msg, LEVEL.WARN)
 end
 
@@ -84,7 +85,7 @@ keymap_help = function()
   for _, k in ipairs(KEYMAPS) do
     lines[#lines + 1] = ('%s: %s'):format(k.lhs, k.desc)
   end
-  vim.notify(table.concat(lines, "\n"))
+  vim.notify(table.concat(lines, '\n'))
 end
 
 -- opts は bufnr ごとに新規生成するので、テーブルを共有して desc が混ざる事故がない.
@@ -104,11 +105,49 @@ end
 map.set('n', '<leader>r', function()
   local vim_registers = {
     '"',
-    "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
-    "a", "b", "c", "d", "e", "f", "g", "h", "i", "j",
-    "k", "l", "m", "n", "o", "p", "q", "r", "s", "t",
-    "u", "v", "w", "x", "y", "z",
-    "-", ".", ":", "#", "%", "/", "=",
+    '0',
+    '1',
+    '2',
+    '3',
+    '4',
+    '5',
+    '6',
+    '7',
+    '8',
+    '9',
+    'a',
+    'b',
+    'c',
+    'd',
+    'e',
+    'f',
+    'g',
+    'h',
+    'i',
+    'j',
+    'k',
+    'l',
+    'm',
+    'n',
+    'o',
+    'p',
+    'q',
+    'r',
+    's',
+    't',
+    'u',
+    'v',
+    'w',
+    'x',
+    'y',
+    'z',
+    '-',
+    '.',
+    ':',
+    '#',
+    '%',
+    '/',
+    '=',
   }
   local win_id, list_buf = float_win.Create_floating_Window({ footer = "'?' open keymap in cmdline." })
   if win_id ~= false then
@@ -124,21 +163,17 @@ map.set('n', '<leader>r', function()
         reg_info = {}
       end
       -- 行末 NL を落とし、NUL(0x00) は NL に戻す。複数行は ⏎ で連結して1行表示。
-      local preview = table.concat(vim.tbl_map(function(l)
-        return (l:gsub('%z', '\n'):gsub('\n$', ''))
-      end, reg_info), ' ⏎ ')
+      local preview = table.concat(
+        vim.tbl_map(function(l)
+          return (l:gsub('%z', '\n'):gsub('\n$', ''))
+        end, reg_info),
+        ' ⏎ '
+      )
       table.insert(reg_list, ('%s: %s'):format(value, preview))
     end
     if #reg_list > 0 then
       local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-      vim.api.nvim_buf_set_text(
-        0,
-        row - 1,
-        col,
-        row - 1,
-        col,
-        reg_list
-      )
+      vim.api.nvim_buf_set_text(0, row - 1, col, row - 1, col, reg_list)
     end
     setup_keymaps(list_buf)
   end

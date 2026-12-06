@@ -28,39 +28,47 @@ in
     # NixOS-WSL modules are imported via flake input in flake.nix
   ];
 
-  sops.defaultSopsFile = ./secrets/secrets.yaml;
-  sops.defaultSopsFormat = "yaml";
+  sops = {
+    defaultSopsFile = ./secrets/secrets.yaml;
+    defaultSopsFormat = "yaml";
+    age.keyFile = "/home/s-show/.config/sops/age/keys.txt";
+    secrets = {
+      OPENROUTER_API_KEY = {
+        owner = config.users.users.s-show.name;
+      };
+      OPENAI_API_KEY = {
+        owner = config.users.users.s-show.name;
+      };
+      CEREBRAS_API_KEY = {
+        owner = config.users.users.s-show.name;
+      };
+      GEMINI_API_KEY = {
+        owner = config.users.users.s-show.name;
+      };
+      BRAVE_SEARCH_API_KEY = {
+        owner = config.users.users.s-show.name;
+      };
+      GITHUB_MCP_PAT = {
+        owner = config.users.users.s-show.name;
+      };
+      EXA_API_KEY = {
+        owner = config.users.users.s-show.name;
+      };
+    };
+  };
+
   # SOPS は `$XDG_CONFIG_HOME/sops/age/keys.txt` → `$HOME/.config/sops/age/keys.txt` の順番で
   # 鍵ペアを探すので、鍵ペアの保存場所を別にしている。
   # これにより、鍵ペアを GitHub にアップロードする危険性も減少する。
-  sops.age.keyFile = "/home/s-show/.config/sops/age/keys.txt";
-  sops.secrets.OPENROUTER_API_KEY = {
-    owner = config.users.users.s-show.name;
-  };
-  sops.secrets.OPENAI_API_KEY = {
-    owner = config.users.users.s-show.name;
-  };
-  sops.secrets.CEREBRAS_API_KEY = {
-    owner = config.users.users.s-show.name;
-  };
-  sops.secrets.GEMINI_API_KEY = {
-    owner = config.users.users.s-show.name;
-  };
-  sops.secrets.BRAVE_SEARCH_API_KEY = {
-    owner = config.users.users.s-show.name;
-  };
-  sops.secrets.GITHUB_MCP_PAT = {
-    owner = config.users.users.s-show.name;
-  };
-  sops.secrets.EXA_API_KEY = {
-    owner = config.users.users.s-show.name;
-  };
 
   # WSL specific settings
-  wsl.enable = true;
-  wsl.defaultUser = "s-show";
-  wsl.interop.includePath = false;
-  wsl.wslConf.interop.appendWindowsPath = false;
+  wsl = {
+    enable = true;
+    defaultUser = "s-show";
+    interop.includePath = false;
+    interop.register = true;
+    wslConf.interop.appendWindowsPath = false;
+  };
 
   # Disable boot loader and file system checks for WSL
   boot.loader.grub.enable = false;
@@ -113,9 +121,9 @@ in
       startAgent = true;
     };
   };
-  
+
   services.openssh = {
-    enable =  true;
+    enable = true;
     ports = [ 22 ];
     settings = {
       UseDns = true;

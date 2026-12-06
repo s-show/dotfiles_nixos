@@ -7,7 +7,7 @@ local M = {}
 
 -- 小文字変換（大文字小文字を無視するため）
 local function norm(s)
-  return string.lower(s or "")
+  return string.lower(s or '')
 end
 
 -- クエリがテキストのサブシーケンスかをチェック
@@ -30,7 +30,7 @@ local function iter_path_segments(s)
   local len = #s
   return function()
     if start > len then return nil end
-    local i = string.find(s, "/", start, true)
+    local i = string.find(s, '/', start, true)
     if i == nil then
       local seg = string.sub(s, start, len)
       start = len + 1
@@ -66,7 +66,7 @@ local function categorize(query_lc, text_lc)
   end
 
   -- カテゴリー3: 部分文字列
-  local s, e = string.find(text_lc, query_lc, 1, true)
+  local s, _ = string.find(text_lc, query_lc, 1, true)
   if s ~= nil then
     return 3, s
   end
@@ -84,7 +84,7 @@ local function levenshtein(a, b)
   local la, lb = #a, #b
   if la == 0 then return lb end
   if lb == 0 then return la end
-  
+
   -- 短い方を a にする（キャッシュ効率のため）
   if la > lb then
     a, b, la, lb = b, a, lb, la
@@ -136,11 +136,11 @@ end
 -- @return: ソート済みリスト（またはdetailsテーブル）
 function M.rank(query, items, opts)
   opts = opts or {}
-  if type(query) ~= "string" then
-    error("query must be a string")
+  if type(query) ~= 'string' then
+    error('query must be a string')
   end
-  if type(items) ~= "table" then
-    error("items must be a list/table of strings")
+  if type(items) ~= 'table' then
+    error('items must be a list/table of strings')
   end
 
   local case_sensitive = opts.case_sensitive == true

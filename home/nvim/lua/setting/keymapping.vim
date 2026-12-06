@@ -32,3 +32,10 @@ nmap <SID>ws <Nop>
 " 空行での編集開始時に自動でインデント
 nnoremap <expr> i empty(getline('.')) ? '"_cc' : 'i'
 nnoremap <expr> A empty(getline('.')) ? '"_cc' : 'A'
+
+" 「ファイルパス補完中」かつ「候補が選択されている」状態だと `/` を `<c-x><c-f>` に割り当て
+" [Vimのファイルパス補完をちょっと使いやすくするマッピング](https://zenn.dev/kawarimidoll/articles/54e38aa7f55aff)
+inoremap <expr> /
+      \ complete_info(['mode']).mode == 'files' && complete_info(['selected']).selected >= 0
+      \   ? '<c-x><c-f>'
+      \   : '/'

@@ -1,4 +1,9 @@
-{ pkgs, lib, config, ... }:
+{
+  pkgs,
+  lib,
+  config,
+  ...
+}:
 let
   # wsl-notify-send パッケージをインポート
   wsl-notify-send = import ../packages/wsl-notify-send.nix { inherit pkgs lib; };

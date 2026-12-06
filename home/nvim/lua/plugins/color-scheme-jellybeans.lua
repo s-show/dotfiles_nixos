@@ -1,3 +1,3 @@
 return {
-  { "https://github.com/WTFox/jellybeans.nvim" }
+  { 'https://github.com/WTFox/jellybeans.nvim' },
 }

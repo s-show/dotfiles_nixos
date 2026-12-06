@@ -1,9 +1,9 @@
 require('colorizer').setup({
-  'css';
-  'scss';
-  'html';
-  'ejs';
-  'lua';
-  'tmux';
-  'nix';
+  'css',
+  'scss',
+  'html',
+  'ejs',
+  'lua',
+  'tmux',
+  'nix',
 })

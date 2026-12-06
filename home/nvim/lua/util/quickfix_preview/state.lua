@@ -9,7 +9,7 @@ local state = {
   preview_buf = nil,
   display_preview = false,
   closing_preview = false,
-  source = 'grep' -- 'grep', 'find', 'buffers' など
+  source = 'grep', -- 'grep', 'find', 'buffers' など
 }
 
 --- 状態を取得.
@@ -70,4 +70,3 @@ function M.reset()
 end
 
 return M
-

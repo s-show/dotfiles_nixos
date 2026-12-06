@@ -1,12 +1,12 @@
 -- タグ文字列の判定ユーティリティ
 -- [Cmd] / [Dialog] / [Msg] / [Pager] のいずれかを含む文字列かを調べる。
 
-local TAGS = { "[Cmd]", "[Dialog]", "[Msg]", "[Pager]" }
+local TAGS = { '[Cmd]', '[Dialog]', '[Msg]', '[Pager]' }
 
 -- @param s 対象文字列
 -- @return タグを含むなら true
 local function has_tag(s)
-  if type(s) ~= "string" then
+  if type(s) ~= 'string' then
     return false
   end
   for _, tag in ipairs(TAGS) do
@@ -21,7 +21,7 @@ end
 -- @param s 対象文字列
 -- @return 最初にマッチしたタグ、なければ nil
 local function match_tag(s)
-  if type(s) ~= "string" then
+  if type(s) ~= 'string' then
     return nil
   end
   for _, tag in ipairs(TAGS) do
@@ -35,7 +35,7 @@ end
 -- @param s 対象文字列
 -- @param pos マッチ位置 {開始, 終了}、なければ nil
 local function tag_position(s)
-  if type(s) ~= "string" then
+  if type(s) ~= 'string' then
     return nil
   end
   for _, tag in ipairs(TAGS) do

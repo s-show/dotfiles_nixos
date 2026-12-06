@@ -1,3 +1,3 @@
 return {
-  { "https://github.com/sainnhe/sonokai" }
+  { 'https://github.com/sainnhe/sonokai' },
 }

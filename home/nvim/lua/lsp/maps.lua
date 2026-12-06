@@ -17,8 +17,8 @@ vim.api.nvim_create_autocmd('LspAttach', {
     -- LSP クライアントによって `K` がマップされたりされなかったりするので、
     -- 有無を確認してから削除する（未マップの削除は E31 になる）。
     -- maparg() の 5 番目の引数 (bufnr) は削除されているためバッファのキーマップを見る。
-    for _, map in ipairs(vim.api.nvim_buf_get_keymap(bufnr, 'n')) do
-      if map.lhs == 'K' then
+    for _, key in ipairs(vim.api.nvim_buf_get_keymap(bufnr, 'n')) do
+      if key.lhs == 'K' then
         vim.api.nvim_buf_del_keymap(bufnr, 'n', 'K')
         break
       end
@@ -55,6 +55,11 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map('<C-g>f', function()
       vim.lsp.buf.format({ bufnr = bufnr })
     end, 'Format buffer')
+    map('<C-g>t', vim.lsp.buf.type_definition, 'Go to type definition')
+    map('<C-g>w', vim.lsp.buf.workspace_symbol, 'Workspace symbols')
+    map('<C-g>l', vim.lsp.codelens.run, 'Run CodeLens')
+    map('<C-g>ci', vim.lsp.buf.incoming_calls, 'Call hierarchy (incoming)')
+    map('<C-g>co', vim.lsp.buf.outgoing_calls, 'Call hierarchy (outgoing)')
 
     -- 補完。Neovim 内蔵の vim.lsp.completion を使う
     -- (setting/basic.lua で autocomplete / completeopt を設定済み)。
@@ -62,9 +67,14 @@ vim.api.nvim_create_autocmd('LspAttach', {
     -- popup 表示中に Tab / CR で採用する。LspAttach ごとに定義していたが、
     -- buffer 指定が無いため実質グローバルになっていた。意図どおりバッファ局所にする。
     for _, lhs in ipairs({ '<CR>', '<Tab>' }) do
-      vim.keymap.set('i', lhs, function()
-        return vim.fn.pumvisible() == 1 and '<C-y>' or lhs
-      end, { expr = true, buffer = bufnr })
+      vim.keymap.set(
+        'i',
+        lhs,
+        function()
+          return vim.fn.pumvisible() == 1 and '<C-y>' or lhs
+        end,
+        { expr = true, buffer = bufnr }
+      )
     end
 
     local client = vim.lsp.get_client_by_id(args.data.client_id)

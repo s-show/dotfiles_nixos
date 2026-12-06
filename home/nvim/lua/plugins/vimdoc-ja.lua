@@ -1,6 +1,5 @@
-
 return {
   {
-    "vim-jp/vimdoc-ja",
+    'vim-jp/vimdoc-ja',
   },
 }

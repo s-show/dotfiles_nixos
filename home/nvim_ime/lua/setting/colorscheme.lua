@@ -1,3 +1,1 @@
-require('lemons').setup {
-  vim.cmd.colorscheme('lemons')
-}
+vim.cmd.colorscheme('sonokai')

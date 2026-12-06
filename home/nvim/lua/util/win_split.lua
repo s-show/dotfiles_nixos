@@ -58,17 +58,22 @@ function M.split(target, opts)
   opts = opts or {}
   local id = resolve(target)
   if id == nil then
-    vim.notify(('[win_split] 対象ウィンドウが見つかりません: %s'):format(vim.inspect(target)),
-      vim.log.levels.WARN)
+    vim.notify(
+      ('[win_split] 対象ウィンドウが見つかりません: %s'):format(vim.inspect(target)),
+      vim.log.levels.WARN
+    )
     return nil
   end
   if opts.guard and id == vim.api.nvim_get_current_win() then
     return nil
   end
   local mod = ({
-    left = 'aboveleft', top = 'aboveleft',
-    right = 'belowright', bottom = 'belowright',
-    topleft = 'topleft', botright = 'botright',
+    left = 'aboveleft',
+    top = 'aboveleft',
+    right = 'belowright',
+    bottom = 'belowright',
+    topleft = 'topleft',
+    botright = 'botright',
   })[opts.where or 'left']
   local arg = opts.buf
   if type(arg) == 'number' then
@@ -84,8 +89,10 @@ function M.split(target, opts)
       return win
     end
   end
-  vim.notify('[win_split] 新しいウィンドウが作られませんでした (switchbuf 等で既存ウィンドウに移動した可能性)',
-    vim.log.levels.DEBUG)
+  vim.notify(
+    '[win_split] 新しいウィンドウが作られませんでした (switchbuf 等で既存ウィンドウに移動した可能性)',
+    vim.log.levels.DEBUG
+  )
   return nil
 end
 

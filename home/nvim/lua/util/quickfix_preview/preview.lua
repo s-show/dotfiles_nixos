@@ -73,7 +73,7 @@ function M.show(opts)
   end
 
   -- ファイルの内容を読み込み
-  local lnum = (type(item.lnum) == "number" and item.lnum > 0) and item.lnum or 1
+  local lnum = (type(item.lnum) == 'number' and item.lnum > 0) and item.lnum or 1
   local result = {}
 
   if state.is_from_find() then
@@ -99,11 +99,12 @@ function M.show(opts)
   local ok, _ = pcall(vim.api.nvim_buf_set_lines, s.preview_buf, 0, -1, false, result)
   -- バイナリファイルなどを読み込んだ場合は処理終了
   if ok == false then
-    vim.api.nvim_buf_set_lines(s.preview_buf, 0, -1, false, { "Unable to preview this file." })
+    vim.api.nvim_buf_set_lines(s.preview_buf, 0, -1, false, { 'Unable to preview this file.' })
     return
   end
   vim.bo[s.preview_buf].modifiable = false
-  vim.bo[s.preview_buf].filetype = (vim.filetype and vim.filetype.match) and vim.filetype.match({ filename = filename }) or vim.fn.fnamemodify(filename, ':e')
+  vim.bo[s.preview_buf].filetype = (vim.filetype and vim.filetype.match) and vim.filetype.match({ filename = filename })
+    or vim.fn.fnamemodify(filename, ':e')
 
   -- プレビューウィンドウが存在しない、または無効な場合は作成
   if not s.preview_win or not vim.api.nvim_win_is_valid(s.preview_win) then
