@@ -1,0 +1,20 @@
+[vim]
+any = true
+
+[jit]
+any = true
+
+[bit]
+any = true
+
+[Snacks]
+any = true
+
+["io.stdin"]
+any = true
+
+["io.stdout"]
+any = true
+
+["io.stderr"]
+any = true

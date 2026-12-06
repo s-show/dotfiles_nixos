@@ -1,0 +1,9 @@
+std = "vim+lua51"
+
+[lints]
+# lazy.nvim のプラグイン定義や lualine 設定で配列・辞書の混在テーブルを多用するため許可
+mixed_table = "allow"
+# キーマップやテスト内の短いインライン関数 (`function() ... end`) を許可
+multiple_statements = "allow"
+# Vimscript 連携 (`v:lua.*`) やテストスタブでの `_G` 参照を許可
+global_usage = "allow"
