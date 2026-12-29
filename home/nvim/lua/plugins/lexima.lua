@@ -9,7 +9,7 @@ return {
   lazy = true,
   config = function()
     -- pum.vim の <CR> と衝突させないためにデフォルトルールを無効化
-    vim.g.lexima_no_default_rules = 1
+    vim.g.lexima_no_default_rules = 0
     vim.g.lexima_map_escape = '<Esc>'
     vim.g.lexima_enable_basic_rules = 1
     vim.g.lexima_enable_newline_rules = 1

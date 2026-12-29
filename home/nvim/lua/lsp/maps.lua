@@ -64,18 +64,18 @@ vim.api.nvim_create_autocmd('LspAttach', {
     -- 補完。Neovim 内蔵の vim.lsp.completion を使う
     -- (setting/basic.lua で autocomplete / completeopt を設定済み)。
     vim.keymap.set('i', '<c-space>', vim.lsp.completion.get, { desc = 'Trigger LSP completion' })
-    -- popup 表示中に Tab / CR で採用する。LspAttach ごとに定義していたが、
+    -- popup 表示中に Tab で採用する。LspAttach ごとに定義していたが、
     -- buffer 指定が無いため実質グローバルになっていた。意図どおりバッファ局所にする。
-    for _, lhs in ipairs({ '<CR>', '<Tab>' }) do
-      vim.keymap.set(
-        'i',
-        lhs,
-        function()
-          return vim.fn.pumvisible() == 1 and '<C-y>' or lhs
-        end,
-        { expr = true, buffer = bufnr }
-      )
-    end
+    -- <CR> は lexima の全体共通マッピングに任せる（バッファ局所に定義すると
+    -- 改行ルールが呼ばれなくなる）。
+    vim.keymap.set(
+      'i',
+      '<Tab>',
+      function()
+        return vim.fn.pumvisible() == 1 and '<C-y>' or '<Tab>'
+      end,
+      { expr = true, buffer = bufnr }
+    )
 
     local client = vim.lsp.get_client_by_id(args.data.client_id)
     if client and client:supports_method('textDocument/completion') then
