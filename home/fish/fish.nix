@@ -4,6 +4,15 @@ _: {
 
     interactiveShellInit = ''
       set -U fish_greeting ""
+
+      set -gx EDITOR nvim
+      set -gx TLDR_LANGUAGE ja
+      # SOPS シークレットはシェル起動時に読み込む（env.zsh と同じ仕組み）
+      for f in OPENROUTER_API_KEY OPENAI_API_KEY CEREBRAS_API_KEY GEMINI_API_KEY BRAVE_SEARCH_API_KEY GITHUB_MCP_PAT EXA_API_KEY
+        if test -r /run/secrets/$f
+          set -gx $f (cat /run/secrets/$f)
+        end
+      end
     '';
 
     functions = {

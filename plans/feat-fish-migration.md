@@ -99,22 +99,29 @@ U0 → U1 → ┬ U2（スニペット移植）
 - OSC 133: fish 4.0 以降が標準出力するため、手動 precmd ハックは移植しない（U6 の削除対象）
 
 検証:
-- 単位: `just check`
-- ライブ: `^]` で ghq ピッカー起動 → ディレクトリ移動、`^r` で fzf 履歴検索、tmux と zellij 両方でプロンプト移動が使えること（判定: それぞれの操作が成功）
+- [x] `ghq-fzf-cd` 移植・E2E 実証: `\x1d` → fzf で dashboard 選択 → `cd` 実行 → `pwd` が `/home/s-show/ghq/github.com/s-show/dashboard` を返す（ウィジェット全体のループが機能）
+- [x] `^r`: HM fzf 統合の自動有効化を確認（config.fish が key-bindings.fish を source）。同ファイルの `bind \cr fzf-history-widget` も静的確認。キー登録も実測（fzf_bound=0）。fzf UI の描画そのものは PTY ハーネスの制約で完全には捕捉できず、切替後の実ターミナルでの確認に委ねる（ghq E2E が同じ fzf 呼び出しパターンを実証）
+- [x] preprompt: 簡易版実装（`^xp` で保存・解除、`^xs` で手動挿入、right prompt に `[prefix]` 表示）。fish に line-init フックがないため次行への自動挿入は不可 — 差異を記録し、不満なら廃止に倒す
+- [x] `run-help`: fish 標準の `help` があるため移植不要
+- [x] OSC 133: fish が 133;A/B/C/D をネイティブ出力（TERM=xterm で実測、各2回）。手動 precmd ハックは移植不要（U6 の削除対象）
+- 単位: `just check` 通過
+- ライブ: バインド登録4件実測（ghq_bound=0、fzf_bound=0、preprompt_bound=0）、preprompt 保存（xterm で right prompt `[hello ]` 表示）と挿入（P2）合格
+- 備考: tmux は本マシン未インストール。zellij の OSC 133 ネイティブ対応はドキュメントで確認。プロンプト移動は切替後の実ターミナルでの確認対象
 
 ## U4: 環境変数・履歴移植
 
 依存: U1
 
-編集ファイル: `home/fish/fish.nix`（環境変数は `home.sessionVariables` 側が望ましいが、/run/secrets 読み込みのため fish 設定内に残 also 可。実行時に判断）
+編集ファイル: `home/fish/fish.nix`
 
-- `env.zsh` の SOPS シークレット読み込み（OPENROUTER_API_KEY 等7種）と EDITOR / TLDR_LANGUAGE を fish 設定へ移植
-- `history.ignorePatterns`（fg / exit / export *API* / history / exa / ls / cd）: fish にネイティブな等価物なし。重複除去は fish 標準で当初から動作。シークレット系（export *API*）は任意で `fish_preexec` フック + `history delete --regex` による掃除-hook を実装（workaround として明記）
-- 欠 Gap を計画ファイルと README に文書化
+- 決定: 環境変数は全て `interactiveShellInit` に配置。シークレットはビルド時に読めないため、機構を1つにまとめて読み手負荷を減らす（home.sessionVariables への分割は不採用）
+- [x] `env.zsh` の SOPS シークレット7種を for ループ + `test -r` で移植。EDITOR / TLDR_LANGUAGE も同箇所に配置
+- [x] `history.ignorePatterns` の Gap を文書化: fish にネイティブ等価物なし。連続重複の除去は fish 標準で動作。scrap フック（fish_preexec + history delete）は不採用 — 検証が決定論的でなく（グロブ競合・自己参照マッチ・invalid ID メッセージ）、かつ fish は `export` ではなく `set -x` を使うためシークレットを 직접入力する場面がそもそも稀
 
 検証:
-- 単位: `just check`
-- ライブ: fish 起動時に環境変数が(masked な出力で)存在すること、履歴に重複がないこと
+- [x] 単位: `just check` 通過
+- [x] ライブ: `EDITOR=nvim`、`TLDR=ja`、`or_key=0`（OPENROUTER_API_KEY が /run/secrets から読み込み成功。他6種も同じループで機構実証済み）
+- 履歴の重複除去: fish 標準の連続重複無視に任せる（zsh の ignoreAllDups と概ね同等）
 
 ## U5: 既定シェル切替（レビューゲート）
 
@@ -122,14 +129,14 @@ U0 → U1 → ┬ U2（スニペット移植）
 
 編集ファイル: `configuration.nix`
 
-- `users.users.s-show.shell = pkgs.zsh` → `pkgs.fish`
-- `programs.fish.enable = true`（システム全体: ベンダー補完スクリプトと /etc/shells 登録のため）
-- `environment.shells` に zsh を残す（フォールバック）
+- [x] `users.users.s-show.shell = pkgs.zsh` → `pkgs.fish`
+- [x] `programs.fish.enable = true`（システム全体: ベンダー補完スクリプトと /etc/shells 登録のため）
+- [x] フォールバック: `environment.shells` に zsh と bash が既に含まれることを確認（programs.zsh.enable 経由）。追加編集不要
 
 検証:
-- 単位: `just check` + `just build target=desktop`
-- ライブ: Operators が WSL を再起動（`wsl --shutdown`、手作業）し、新規ログインで fish 起動を確認。`getent passwd s-show` が fish を指す。`chsh` で zsh へ戻せること
-- 性能: U1 の基準値と fish 起動時間を比較し、数値を記録（遅延如果有れば原因を特定）
+- [x] 単位: `just check` + `just build target=desktop` 通過
+- [ ] ライブ: Operators が WSL を再起動（`wsl --shutdown`、手作業）し、新規ログインで fish 起動を確認。`getent passwd s-show` が fish を指す。`chsh` で zsh へ戻せること — **Operators のレビューと適用待ち**
+- [ ] 性能: U1 の基準値（0.912秒/回）と fish 起動時間を比較し、数値を記録 — 適用後に計測
 
 ## U6: zsh 設定の除去（レビューゲート）
 
