@@ -35,14 +35,14 @@ U0 → U1 → ┬ U2（スニペット移植）
 
 ---
 
-## U0: 準備（コード変更なし）
+## U0: 準備（コード変更なし）— 完了
 
-- [ ] GitHub Issue を作成（github.com/s-show/dotfiles_nixos）。本計画の目標と単位一覧を记载
-- [ ] `git fetch` を実行し、`git log HEAD..origin/main` を確認
-- [ ] main からブランチ `feat/fish-migration` を作成
-- [ ] Operators の判断が必要: main 上に無関係な未コミット変更（nvim 系）がある。別コミットにするか stash にするか
+- [x] GitHub Issue を作成 → https://github.com/s-show/dotfiles_nixos/issues/1
+- [x] `git fetch` を実行し、`git log HEAD..origin/main` を確認 → 差分なし（ローカル main が最新）
+- [x] main からブランチ `feat/fish-migration` を作成
+- [x] 未コミット変更（nvim 系・flake.lock・home.nix の deno コメント化）は Operators の判断で別コミット `20d73f9`（chore: Deno パッケージの除去とパッケージ追加・nvim 調整）として確定
 
-検証: ブランチの作成と Issue URL の記録。
+検証: ブランチ `feat/fish-migration` 作成済み、Issue URL 記録済み。
 
 ## U1: fish モジュールの追加（zsh との並存）
 
@@ -60,9 +60,10 @@ U0 → U1 → ┬ U2（スニペット移植）
 - zsh モジュール・sheldon はそのまま（並存期間）
 
 検証:
-- 単位: `just check` が通る（fmt-check / lint / build すべて green）
-- ライブ: fish を対話起動し、`notify-send` 関数が定義され、 abbr 骨格でエラーなく起動すること（シナリオ: `fish -i`、判定: 起動エラー0 + `functions -q notify-send` が真）
-- 性能: zsh 起動時間の基準値を先に計測（hyperfine があれば使用、なければ `time` を10回）。U5 の fish 比較の基準として記録
+- [x] 単位: `just check` が通る（fmt-check / lint / build すべて green。statix の空パターン指摘は `_:` で修正）
+- [x] ライブ: PTY 駆動（script + パイプ入力、fish 4.9.3、生成設定を抽出して使用）で確認。`functions -q notify-send` → 0、`notify-send test` → rc=0（WSL_NOTIFY_SEND が設定され実バイナリが呼び出された）、`fish_greeting` 空、`abbr --show` 0 件、起動エラーなし
+- [x] 性能: zsh 起動時間の基準値 0.912 秒/回（`time` ループ10回、9.118秒）。U5 の fish 比較の基準
+- 備考: fzf の fish 統合は HM が自動有効化することを確認済み（`programs.fzf.enableFishIntegration = true`）。U3 の ^r/^t は fzf 自身の key-bindings.fish で充足される
 
 ## U2: スニペット移植（snippets.ts → shellAbbrs）
 
@@ -137,6 +138,7 @@ U0 → U1 → ┬ U2（スニペット移植）
 - 削除: `home/zsh/` 一式（zsh.nix、zeno.zsh、zeno/、aliases.zsh、completion.zsh、env.zsh、functions.zsh、keybindings.zsh）
 - `home.nix` の imports から `./home/zsh/zsh.nix` を除去
 - sheldon 設定は zsh.nix の initContent 経由なので、zsh.nix 削除で同時に消える
+- `WSL_NOTIFY_SEND` の sessionVariable は現在 zsh.nix で定義されているため、削除前に home.nix または home/fish/fish.nix へ移す（fish の notify-send 関数が依存）
 
 検証:
 - 単位: `just check`、fish のみで `home-manager switch` が成功

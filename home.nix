@@ -228,6 +228,7 @@ in
   imports = [
     inputs.agent-skills-nix.homeManagerModules.default
     ./home/zsh/zsh.nix
+    ./home/fish/fish.nix
     ./home/fzf.nix
     ./home/git.nix
     ./home/direnv.nix
