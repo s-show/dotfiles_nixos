@@ -135,12 +135,15 @@ U0 → U1 → ┬ U2（スニペット移植）
 
 検証:
 - [x] 単位: `just check` + `just build target=desktop` 通過
-- [ ] ライブ: Operators が WSL を再起動（`wsl --shutdown`、手作業）し、新規ログインで fish 起動を確認。`getent passwd s-show` が fish を指す。`chsh` で zsh へ戻せること — **Operators のレビューと適用待ち**
-- [ ] 性能: U1 の基準値（0.912秒/回）と fish 起動時間を比較し、数値を記録 — 適用後に計測
+- [x] 適用: `just switch` 成功。HM サービス active (exited)、`getent passwd s-show` が fish wrapper を指す、`EDITOR=nvim` と abbr 19件をライブ実証。初回試行は fish 初回起動（2026-12-29 19:10）が生成した未管理スケルトン（無印 config.fish + 空ディレクトリ3個）が HM 管理の config.fish と clobber 競合したため、`/tmp/fish-skeleton-backup-20261229` へ退避して解消
+- [ ] ライブ（Operators）: WSL 再起動（`wsl --shutdown`）で新規ログイン時の fish 起動を確認。`chsh` で zsh へ戻せること
+- [x] 性能: fish 0.158秒/回（10回平均）vs zsh 基準値 0.912秒/回 — 約5.8倍高速
 
 ## U6: zsh 設定の除去（レビューゲート）
 
 依存: U5 + 運用確認期間（目安2週間、fish 日常運用で不具合がないこと）
+
+備考: home.nix の `deno-2-8-3` は Operators が再有効化済み（未コミット）。zeno 使用中は Deno が必要なので、U6 で zsh 設定と同時に除去する候補
 
 編集ファイル:
 - 削除: `home/zsh/` 一式（zsh.nix、zeno.zsh、zeno/、aliases.zsh、completion.zsh、env.zsh、functions.zsh、keybindings.zsh）
