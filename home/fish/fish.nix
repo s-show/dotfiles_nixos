@@ -1,5 +1,4 @@
-_:
-{
+_: {
   programs.fish = {
     enable = true;
 
@@ -16,8 +15,62 @@ _:
           return 1
         end
       '';
+
+      _current_branch = ''
+        git symbolic-ref --short HEAD
+      '';
     };
 
-    shellAbbrs = { };
+    # snippets.ts の19件を移植。{{...}} プレースホルダは setCursor の % マーカーで再現する
+    shellAbbrs = {
+      gs = "git status --short --branch";
+      gm = {
+        expansion = "git commit -m \"%\"";
+        setCursor = "%";
+      };
+      gc = {
+        expansion = "git clone %";
+        setCursor = "%";
+      };
+      gl = "git log --graph --decorate";
+      # zeno は `git checkout ` の後のみ展開するが、fish の --command は git の引位置ならどこでも展開する（差を記録）
+      B = {
+        command = "git";
+        function = "_current_branch";
+      };
+      ls = {
+        expansion = "eza --icons always --long --git %";
+        setCursor = "%";
+      };
+      ll = {
+        expansion = "eza --icons always --long --all --git %";
+        setCursor = "%";
+      };
+      tree = {
+        expansion = "eza --icons always --classify always --tree %";
+        setCursor = "%";
+      };
+      zb = "zellij --layout ~/.config/zellij/layouts/layout_vertical.kdl";
+      # zeno は直前にテキストが必須だが、fish は行どこでも展開する（差を記録）
+      null = {
+        expansion = ">/dev/null 2>&1";
+        position = "anywhere";
+      };
+      mkdir = {
+        expansion = "mkdir -p %";
+        setCursor = "%";
+      };
+      za = "zellij attach";
+      nbe = "nb edit";
+      nbl = "nb ls";
+      nbla = "nb ls --all";
+      nbg = {
+        expansion = "rg '%' '\$(nb notebooks current --path)'";
+        setCursor = "%";
+      };
+      nbs = "nb sync";
+      ssh = "/mnt/c/Windows/System32/OpenSSH/ssh.exe";
+      ssh-add = "/mnt/c/Windows/System32/OpenSSH/ssh-add.exe";
+    };
   };
 }

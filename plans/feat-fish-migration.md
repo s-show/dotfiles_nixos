@@ -82,8 +82,9 @@ U0 → U1 → ┬ U2（スニペット移植）
 | null | `position = "anywhere"` | zeno は直前にテキスト必須、fish は行どこでも展開。差を記録 |
 
 検証:
-- 単位: `abbr --show` の件数と名前が snippets.ts の19件と1対1で一致すること
-- ライブ: `gs` + スペースで展開、`git checkout ` の後に `B` でブランチ名挿入、`gm` でカーソルがメッセージ位置に着く（判定: それぞれの出力が期待どおり）
+- [x] 単位: 生成された config.fish の `abbr --add` が19件で snippets.ts と1対1一致（`--set-cursor=%`、`--command git --function _current_branch`、`--position anywhere` すべて渲染確認済み）
+- [x] ライブ: PTY 駆動（TERM=dumb、テスト用 git リポジトリ /tmp/fish-pty）で8件すべて合格。`gs ` → `git status --short --branch`、`gm ` → `git commit -m ""`（% マーカー消去確認）、`git checkout B ` → `git checkout ptytest`（動的評価）、`echo B ` → 非展開（--command 制約）、`echo x null ` → `echo x >/dev/null 2>&1`、`eza --icons always` と `--classify always` の空白区切り形式は rc=0 で有効（上流の表記揺れではなく正常形式）
+- 実測メモ: PTY 駆動では TERM=dumb で fish の DA クエリ10秒待ちを回避。EOF では fish が終了しないため各テストは `\nexit\n` で了。`$?` は fish では `$status`
 
 ## U3: 関数・キーマップ移植
 
