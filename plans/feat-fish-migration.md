@@ -1,0 +1,161 @@
+# Fish 移行計画（feat-fish-migration）
+
+## 目標
+
+既定シェルを zsh + zeno（Deno ベース、2027年10月に新機能開発終了）から fish へ移行する。zeno の中核機能（スニペット展開、履歴検索、fzf 連携）を fish の標準機能・Home Manager 統合へ移植し、zsh 設定を最終的に除去する。
+
+## 何が変わるか
+
+- 新規 `home/fish/fish.nix`（programs.fish モジュール）を追加し、`home.nix` の imports に組み込む
+- `configuration.nix` の既定シェルを `pkgs.zsh` から `pkgs.fish` へ変更（zsh はフォールバックとして残す）
+- 運用確認期間の後、`home/zsh/` 一式と sheldon 設定を削除する
+
+## 前提事実（調査済み、2026-12-29 時点）
+
+- Fish 4.10.0（2026-12-21）が最新版。OSC 133 プロンプトマークは 4.0 から標準出力され、zellij はネイティブ対応、tmux はコピーモードのプロンプト移動で対応（tmux#5237 は「外部ターミナルへの転送」は非対応としてクローズ済み）。現行 `functions.zsh` の手動 OSC 133 ハックは移植不要
+- Home Manager の `programs.fish.shellAbbrs` は `expansion` / `position` / `regex` / `command` / `setCursor` / `function` フィールドを持つサブモジュールで、zeno スニペットの全パターンを表現できる
+- `programs.fish.plugins` は nixpkgs の `fishPlugins` から `src` を参照する形で導入し、fisher は不要
+- fzf 連携: Home Manager の fzf モジュールは fish が有効の時に fish 統合を自動有効化する。`fishPlugins.fzf-fish` は導入せず、HM 統合 + 独自ウィジェットで賄う（二重バインド回避）
+- 現行 sheldon 管理プラグインは zeno と fast-syntax-highlighting の2つのみ。前者はabbr へ、后者は fish 標準の構文ハイライトへ置き換わる
+- 品質ゲート: `just check`（fmt-check + lint + build）が justfile に定義済み
+
+## 依存関係グラフ
+
+```
+U0 → U1 → ┬ U2（スニペット移植）
+          ├ U3（関数・キーマップ移植）   ← U2/U3/U4 は互いに独立、U1 から分岐可
+          └ U4（環境変数・履歴移植）
+                    ↓
+                  U5（既定シェル切替）← レビューゲート
+                    ↓（運用確認期間: 目安2週間）
+                  U6（zsh 設定の除去）← レビューゲート
+```
+
+各単位は1コミット（`feat:` / `refactor:` / `chore:` 接頭辞）。1コミットは1変更 + その証拠。
+
+---
+
+## U0: 準備（コード変更なし）
+
+- [ ] GitHub Issue を作成（github.com/s-show/dotfiles_nixos）。本計画の目標と単位一覧を记载
+- [ ] `git fetch` を実行し、`git log HEAD..origin/main` を確認
+- [ ] main からブランチ `feat/fish-migration` を作成
+- [ ] Operators の判断が必要: main 上に無関係な未コミット変更（nvim 系）がある。別コミットにするか stash にするか
+
+検証: ブランチの作成と Issue URL の記録。
+
+## U1: fish モジュールの追加（zsh との並存）
+
+依存: U0
+
+編集ファイル:
+- 新規 `home/fish/fish.nix`
+- `home.nix`（imports に1行追加）
+
+変更内容:
+- `programs.fish.enable = true`、`interactiveShellInit` で greet 無効化と基本キーマップ
+- `functions` に `notify-send` の移植（WSL_NOTIFY_SEND ラッパー、zsh 版と同一動作）
+- `shellAbbrs` は空の骨格のみ（U2 で埋める）
+- プラグインは導入しない（MVP 方針。後に必要性が確認されてから追加）
+- zsh モジュール・sheldon はそのまま（並存期間）
+
+検証:
+- 単位: `just check` が通る（fmt-check / lint / build すべて green）
+- ライブ: fish を対話起動し、`notify-send` 関数が定義され、 abbr 骨格でエラーなく起動すること（シナリオ: `fish -i`、判定: 起動エラー0 + `functions -q notify-send` が真）
+- 性能: zsh 起動時間の基準値を先に計測（hyperfine があれば使用、なければ `time` を10回）。U5 の fish 比較の基準として記録
+
+## U2: スニペット移植（snippets.ts → shellAbbrs）
+
+依存: U1
+
+編集ファイル: `home/fish/fish.nix`（shellAbbrs と --function 用のヘルパー関数）
+
+(snippets.ts の19件を fish のabbr 表記で移植する。HM の shellAbbrs は各フィールドに対応する)
+
+| キーワード | 移植先 | 備考 |
+|---|---|---|
+| gs / gl / za / zb / nbe / nbl / nbla / nbs / ssh / ssh-add | `expansion` のみ | 単純展開 |
+| gm / gc / mkdir / nbg | `expansion` + `setCursor` | `{{...}}` はプレースホルダ相当 |
+| ls / ll / tree | `expansion` + `setCursor` | 現行の `--icons always` は upstream の表記揺れの可能性（`--icons=always` が正しい）。そのまま移植し、実行時に Operators へ確認 |
+| B | `command = "checkout"` + `function` | 動的評価（git symbolic-ref --short HEAD）。zeno の「`git checkout ` の後のみ」とは条件が若干変わる（checkout の引位置ならどこでも展開）。許容できる差として記録 |
+| null | `position = "anywhere"` | zeno は直前にテキスト必須、fish は行どこでも展開。差を記録 |
+
+検証:
+- 単位: `abbr --show` の件数と名前が snippets.ts の19件と1対1で一致すること
+- ライブ: `gs` + スペースで展開、`git checkout ` の後に `B` でブランチ名挿入、`gm` でカーソルがメッセージ位置に着く（判定: それぞれの出力が期待どおり）
+
+## U3: 関数・キーマップ移植
+
+依存: U1
+
+編集ファイル: `home/fish/fish.nix`
+
+- `ghq-fzf-cd` → fish 関数 + ウィジェット、`\c]` にバインド（zsh 版と同一の fzf 呼び出し）
+- 履歴検索 `^r`: HM fzf 統合（自動有効化）に任せる。fzf-fish プラグインは導入しない
+- preprompt（`^xp` / `^xs`）: fish の `fish_right_prompt` + グローバル変数で最小模倣するか、ahl なく廃止するかは Operators の判断。計画上は模倣を実装し、不満があれば廃止に倒す
+- `run-help` 系: fish 標準の `help` があるため移植不要
+- OSC 133: fish 4.0 以降が標準出力するため、手動 precmd ハックは移植しない（U6 の削除対象）
+
+検証:
+- 単位: `just check`
+- ライブ: `^]` で ghq ピッカー起動 → ディレクトリ移動、`^r` で fzf 履歴検索、tmux と zellij 両方でプロンプト移動が使えること（判定: それぞれの操作が成功）
+
+## U4: 環境変数・履歴移植
+
+依存: U1
+
+編集ファイル: `home/fish/fish.nix`（環境変数は `home.sessionVariables` 側が望ましいが、/run/secrets 読み込みのため fish 設定内に残 also 可。実行時に判断）
+
+- `env.zsh` の SOPS シークレット読み込み（OPENROUTER_API_KEY 等7種）と EDITOR / TLDR_LANGUAGE を fish 設定へ移植
+- `history.ignorePatterns`（fg / exit / export *API* / history / exa / ls / cd）: fish にネイティブな等価物なし。重複除去は fish 標準で当初から動作。シークレット系（export *API*）は任意で `fish_preexec` フック + `history delete --regex` による掃除-hook を実装（workaround として明記）
+- 欠 Gap を計画ファイルと README に文書化
+
+検証:
+- 単位: `just check`
+- ライブ: fish 起動時に環境変数が(masked な出力で)存在すること、履歴に重複がないこと
+
+## U5: 既定シェル切替（レビューゲート）
+
+依存: U2, U3, U4。Operators のレビュー承認が必須（対話環境の変更ため）
+
+編集ファイル: `configuration.nix`
+
+- `users.users.s-show.shell = pkgs.zsh` → `pkgs.fish`
+- `programs.fish.enable = true`（システム全体: ベンダー補完スクリプトと /etc/shells 登録のため）
+- `environment.shells` に zsh を残す（フォールバック）
+
+検証:
+- 単位: `just check` + `just build target=desktop`
+- ライブ: Operators が WSL を再起動（`wsl --shutdown`、手作業）し、新規ログインで fish 起動を確認。`getent passwd s-show` が fish を指す。`chsh` で zsh へ戻せること
+- 性能: U1 の基準値と fish 起動時間を比較し、数値を記録（遅延如果有れば原因を特定）
+
+## U6: zsh 設定の除去（レビューゲート）
+
+依存: U5 + 運用確認期間（目安2週間、fish 日常運用で不具合がないこと）
+
+編集ファイル:
+- 削除: `home/zsh/` 一式（zsh.nix、zeno.zsh、zeno/、aliases.zsh、completion.zsh、env.zsh、functions.zsh、keybindings.zsh）
+- `home.nix` の imports から `./home/zsh/zsh.nix` を除去
+- sheldon 設定は zsh.nix の initContent 経由なので、zsh.nix 削除で同時に消える
+
+検証:
+- 単位: `just check`、fish のみで `home-manager switch` が成功
+- ライブ: zeno / sheldon の残骸がないこと（`~/.config/zsh`、sheldon の設定ファイル不在）、zsh へのフォールバックが `chsh` で可能
+
+---
+
+## 未検証の事項（実行フェーズで確定）
+
+- preprompt 模倣の忠実度（fish ネイティブ等価物なし。ライブ確認で判定、廃止も可）
+- 履歴のシークレット掃除-hook（workaround。ネイティブ機能ではない）
+- OSC 133 の tmux から外部ターミナルへの転送は tmux 非対応（tmux#5237）。tmux 内は tmux 自身のプロンプト移動、zellij はネイティブ動作。Operators の利用慣習による
+- Windows interop（`/mnt/c/.../ssh.exe` 絶対パス）は動くはずだがライブ確認が必要
+- fast-syntax-highlighting 相当の fish 標準ハイライトの品質比較
+- `ls` / `ll` / `tree` スニペットの `--icons always` が上流の表記揺れかどうか
+
+## 决定事项（調査で確定済み）
+
+- fzf 連携は HM fzf 統合に一本化（fishPlugins.fzf-fish は導入しない）
+- MVP ではプラグインゼロから始め、必要性が確認されてから追加する
+- プロンプトは fish 標準（user@host + git 状態）。現行 zsh もテーマプラグインなしの標準プロンプトなので同等以上
+- zsh はパッケージとして残し、設定のみ最終除去（フォールバック確保）
