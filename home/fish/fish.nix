@@ -19,6 +19,54 @@ _: {
       _current_branch = ''
         git symbolic-ref --short HEAD
       '';
+
+      ghq-fzf-cd = ''
+        set -l selected (ghq list --full-path | fzf --prompt="Repository> ")
+        if test -n "$selected"
+          set -l escaped (string escape --style=script $selected)
+          commandline -- "cd $escaped"
+          commandline -f execute
+        else
+          commandline -f repaint
+        end
+      '';
+
+      # zeno の preprompt は次の空プロンプトに自動挿入するが、fish に line-init フックがないため
+      # 簡易版：^xp で保存・解除、^xs で手動挿入（差異を記録。不満なら廃止に倒す）
+      preprompt = ''
+        set -l prefix (string join " " $argv)
+        if test -n "$prefix"
+          set -g __fish_preprompt $prefix
+        else
+          set -e __fish_preprompt
+        end
+        commandline -f repaint
+      '';
+
+      preprompt-toggle = ''
+        set -l buf (commandline)
+        if test -n "$buf"
+          preprompt "$buf "
+          commandline -- ""
+        else
+          preprompt
+        end
+      '';
+
+      preprompt-insert = ''
+        set -q __fish_preprompt; and commandline -- "$__fish_preprompt"
+        commandline -f repaint
+      '';
+
+      fish_right_prompt = ''
+        set -q __fish_preprompt; and echo "[$__fish_preprompt]"
+      '';
+
+      fish_user_key_bindings = ''
+        bind \c] ghq-fzf-cd
+        bind \cxp preprompt-toggle
+        bind \cxs preprompt-insert
+      '';
     };
 
     # snippets.ts の19件を移植。{{...}} プレースホルダは setCursor の % マーカーで再現する
