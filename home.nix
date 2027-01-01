@@ -62,7 +62,7 @@ in
       cargo
       zig
       go
-      deno-2-8-3
+      # deno-2-8-3
       nix-direnv
       age
       sops
@@ -83,6 +83,8 @@ in
       lazygit
       statix
       deadnix
+      dig
+      openssl
 
       # Shell and terminal
       starship
@@ -226,6 +228,7 @@ in
   imports = [
     inputs.agent-skills-nix.homeManagerModules.default
     ./home/zsh/zsh.nix
+    ./home/fish/fish.nix
     ./home/fzf.nix
     ./home/git.nix
     ./home/direnv.nix
